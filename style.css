@@ -191,3 +191,12 @@ footer{background:var(--grain),linear-gradient(#362a20,#15120f);border-top:3px d
  .map button:not(.tile){padding:5px;letter-spacing:0}
  .stats button{padding:5px}
 }
+.prize{color:#f2cd86;font:13px/1.4 Georgia}
+.job{gap:8px;overflow-wrap:anywhere}
+.job small{letter-spacing:.25px}
+td small{font-size:10px;letter-spacing:0}
+.readout span{line-height:1.25}
+@media(max-width:960px){
+ .readout .shortcuts{flex-shrink:0}
+ .log .prize{display:inline-block;margin-bottom:3px}
+}

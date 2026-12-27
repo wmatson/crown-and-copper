@@ -76,4 +76,67 @@ const item=draw.draw[1],count=draw.bag[item]
 take(draw,item)
 assert(draw.bag[item]>count)
 assert.equal(draw.jobs.length,3)
-console.log('Routing, heat, ledger, forecasts, automation, draft, expansion and endings passed.')
+
+// The first exhibition prize is reachable without special parts from a draw.
+const prizeRun=run(17)
+order(prizeRun,'rotate',86)
+order(prizeRun,'auto',89)
+for(let t=0;t<6;t++){
+ if(t===2)order(prizeRun,'valve',49,5)
+ if(t===4)order(prizeRun,'valve',49,3)
+ const projection=forecast(prizeRun)[0],cash=prizeRun.cash
+ assert.equal(projection.bonus,t===5?24:0)
+ step(prizeRun)
+ assert.equal(prizeRun.cash-cash,projection.earn)
+}
+assert.equal(prizeRun.awards,1)
+assert.equal(prizeRun.stock,4)
+assert.equal(prizeRun.rep,12)
+assert.equal(draw.awards,0)
+assert.deepEqual(run(17).goals,prizeRun.goals)
+assert.deepEqual([...prizeRun.goals].sort(),[0,0,4,4,8,8])
+
+// Route comparison, commissioning time and action budget across consecutive expansions.
+for(const id of [3,4,5,6,7,8]){
+ const city=structuredClone(prizeRun)
+ city.draw[0]=id
+ const amount=city.cash
+ take(city,id)
+ assert.equal(city.cash,amount)
+ const prep=forecast(city).map(f=>f.deliveries.at(-1).setup)
+ assert.deepEqual(prep,[true,true,false,false,false])
+ assert.equal(city.actions,2)
+ assert(order(city,'lay',116,10))
+ const direct=forecast(city)[0].deliveries.at(-1)
+ assert(order(city,'lay',116,3))
+ const loop=forecast(city)[0].deliveries.at(-1)
+ assert.equal(loop.heat-direct.heat,[3,7].includes(id)?36:-39)
+ assert(loop.ok&&direct.ok)
+ assert.equal(step(city).deliveries.at(-1).amount,0)
+ assert.equal(step(city).deliveries.at(-1).amount,0)
+ for(let i=0;i<4;i++)step(city)
+ take(city,city.draw[0])
+ assert.equal(city.actions,3)
+ assert(order(city,'rotate',146))
+ assert(network(city).has(149))
+ step(city)
+ assert.equal(city.actions,3)
+}
+// Consecutive missed trains are still consecutive across intervening closed turns.
+const neglected=run(2)
+for(let t=0;t<12;t++){
+ if(neglected.phase==='draft')take(neglected,neglected.draw[1])
+ if(t%6===2)order(neglected,'valve',49,5)
+ if(t%6===4)order(neglected,'valve',49,3)
+ const d=step(neglected).deliveries[2]
+ assert.equal(d.penalty,t===11?2:t%4===3?1:0)
+}
+assert.equal(neglected.jobs[2].late,3)
+take(neglected,neglected.draw[1])
+order(neglected,'rotate',86)
+order(neglected,'auto',89)
+step(neglected)
+order(neglected,'fit',85,'heater')
+step(neglected);step(neglected)
+assert.equal(step(neglected).deliveries[2].late,0)
+console.log('Routing, forecasting, prizes, drafts, setup, trust and endings passed.')

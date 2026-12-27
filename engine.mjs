@@ -25,11 +25,23 @@ function roll(g,n){
  return Math.floor(g.seed/4294967296*n)
 }
 function tile(p,steel=false){return {p,steel,stress:0}}
-function customer(id,pos,valve){return {id,pos,valve,auto:false}}
+function customer(id,pos,valve){return {id,pos,valve,auto:false,late:0}}
+export function target(g){
+ return (g.goals||[4,8,0,8,4,0])[Math.floor(g.t/6)]
+}
+export function serviceLoop(id){
+ return [3,7].includes(id)?'heater':'cooler'
+}
+// Keep reserve targets independent from the contract and scale draws.
+function goals(seed){
+ const bag=[8,0,8,4,0],schedule=[4],calendar={seed:seed^0x5555}
+ while(bag.length)schedule.push(bag.splice(roll(calendar,bag.length),1)[0])
+ return schedule
+}
 export function run(seed){
  const g={seed,t:0,cash:60,rep:12,rows:10,fire:7,output:7,stock:2,vent:false,
   pipes:{},jobs:[customer(0,19,2),customer(1,49,3),customer(2,89,0)],
-  bag:{steel:2,heater:1,cooler:1,governor:1,tank:0,relief:0},
+  goals:goals(seed),clean:true,awards:0,bag:{steel:2,heater:1,cooler:1,governor:1,tank:0,relief:0},
   deck:[3,4,5,6,7,8],phase:'play',actions:2,events:[],fulfilled:0}
  for(let i=41;i<=48;i++)g.pipes[i]=tile(10,i<=44)
  for(let i=14;i<=84;i+=10)if(i!==44)g.pipes[i]=tile(5)
@@ -59,7 +71,8 @@ export function demand(job,t){
   else max=130
  }
  const low=cycle[t%cycle.length]
- return {low,high:low?low+1:0,min,max,pay}
+ const setup=t<job.starts
+ return {low:setup?0:low,high:low&&!setup?low+1:0,min,max,pay,setup}
 }
 export function network(g){
  const parent=new Map([[source,null]])
@@ -95,9 +108,15 @@ function stage(g){
   for(let i=links.get(j.pos);i!=null&&i!==source;i=links.get(i))load[i]=(load[i]||0)+amount
   const heat=temp[j.pos]
   const ok=amount>=req.low&&amount<=req.high&&(!amount||heat>=req.min&&heat<=req.max)
+  // A shut period cannot erase a missed delivery. Restoring service clears the streak.
+  const late=req.low?(ok?0:(j.late||0)+1):j.late||0
+  const penalty=ok?0:req.low&&late>=3?2:1
+  const cause=ok?'':!links.has(j.pos)?'No connection':
+   amount<req.low?(j.auto||j.valve>=req.low?'Supply short':'Open valve'):
+   amount>req.high?(req.high?'Reduce flow':'Shut valve'):heat<req.min?'Too cold':'Too hot'
   if(!ok){misses++;earn-=6}
   else if(req.low)earn+=req.pay
-  return {...req,amount,heat,ok}
+  return {...req,amount,heat,ok,late,penalty,cause}
  })
  const cap=capacity(g,links)
  if(g.vent)spare=Math.max(0,spare-8)
@@ -113,8 +132,11 @@ function stage(g){
    if(p.stress>=2&&!burst.length)burst.push(i)
   }
  }
- return {links,temp,load,deliveries,cap,overflow,danger,burst,
-  stock:burst.length?0:Math.min(spare,cap),earn:earn-Math.ceil(g.output/3)-10*burst.length,misses}
+ const stock=burst.length?0:Math.min(spare,cap)
+ const clean=g.clean!==false&&!misses&&!burst.length
+ const bonus=g.t%6===5&&clean&&stock>=target(g)&&stock<=target(g)+2?24:0
+ return {output:g.output,links,temp,load,deliveries,cap,overflow,danger,burst,stock,clean,bonus,
+  earn:earn-Math.ceil(g.output/3)-10*burst.length+bonus,misses}
 }
 function draft(g){
  const items=Object.keys(parts)
@@ -132,20 +154,34 @@ export function take(g,card){
   for(let i=old+10;i<end;i+=10)g.pipes[i]??=tile(5)
   g.pipes[end]=tile(3)
   for(let i=end+1;i<end+5;i++)g.pipes[i]=tile(i===end+2?5:10)
-  g.jobs.push(customer(card,end+5,clients[card][1][g.t%clients[card][1].length]))
+  // G switches between the direct line and a parallel temperature treatment loop.
+  g.pipes[end+1].p=11
+  g.pipes[end-9]={...tile(6),part:serviceLoop(card)}
+  g.pipes[end-8]=tile(12)
+  g.pipes[end+2].diverter=true
+  g.jobs.push({...customer(card,end+5,0),starts:g.t+2})
   g.rows+=3
-  g.cash+=24
  }else g.bag[card]+=card==='steel'?3:1
- g.phase='play';g.draw=null;g.actions=2
+ g.phase='play';g.draw=null;g.actions=g.jobs.length>=5?3:2
 }
 export function step(g,preview=false){
  if(!preview&&g.phase!=='play')return
  const f=stage(g)
  g.events=[]
  g.cash+=f.earn
- g.rep-=f.misses
+ g.clean=f.clean
+ if(f.bonus){
+  g.awards=(g.awards||0)+1
+  g.events.push('Exhibition prize +£24')
+ }
+ if(g.t%6===5)g.clean=true
  g.fulfilled+=f.deliveries.filter(d=>d.ok&&d.low).length
- f.deliveries.forEach((d,i)=>{if(!d.ok)g.events.push(clients[g.jobs[i].id][0]+' missed')})
+ f.deliveries.forEach((d,i)=>{
+  const j=g.jobs[i]
+  g.rep-=d.penalty
+  j.late=d.late
+  if(!d.ok)g.events.push(clients[j.id][0]+' · '+d.cause+' (−'+d.penalty+' trust)')
+ })
  for(const [key,p] of Object.entries(g.pipes)){
   const i=Number(key)
   p.stress=f.danger.includes(i)?Math.min(2,p.stress+1):Math.max(0,p.stress-1)
@@ -156,7 +192,7 @@ export function step(g,preview=false){
  }
  g.stock=f.stock
  g.output+=Math.sign(g.fire-g.output)*Math.min(3,Math.abs(g.fire-g.output))
- g.actions=2;g.vent=false;g.t++
+ g.actions=g.jobs.length>=5?3:2;g.vent=false;g.t++
  if(g.t===g.nextScale){
   if(g.scalePos!==null&&g.pipes[g.scalePos]){
    g.pipes[g.scalePos].scale=true
