@@ -1,33 +1,79 @@
 import assert from 'node:assert/strict'
-import {works,flow,rotate,moves,start,tick} from './engine.mjs'
-const ws=[0,1,2].map(i=>works(i,1893+i))
-for(const w of ws){
- assert(!flow(w.p).on)
- for(const i of [[5,10],[4,2,11],[4,13,9,10]][w.id]){
-  for(let j=0;j<3;j++)w.p[i]=rotate(w.p[i])
- }
- assert(flow(w.p).on)
+import {run,forecast,network,order,step,take,limit,capacity} from './engine.mjs'
+const g=run(1893)
+assert.equal(network(g).has(89),false)
+assert(order(g,'rotate',86))
+assert(order(g,'auto',89))
+assert(!order(g,'vent',40))
+assert(network(g).has(89))
+const before=structuredClone(g)
+const future=forecast(g)
+assert.deepEqual(g,before)
+for(const f of future)assert.deepEqual(step(g),f)
+assert.equal(future[3].deliveries[2].amount,6)
+assert.equal(g.rep,10)
+assert(g.pipes[g.scalePos]?.p)
+assert(Object.values(g.pipes).some(p=>p.scale))
+step(g)
+assert.equal(g.phase,'draft')
+const old=g.jobs.length
+take(g,g.draw[0])
+assert.equal(g.rows,13)
+assert.equal(g.jobs.length,old+1)
+assert(!network(g).has(119))
+assert(order(g,'rotate',116))
+assert(network(g).has(119))
+assert(network(g).has(89))
+const h=run(4)
+h.stock=10;h.output=h.fire=22
+for(let k=0;k<3;k++)step(h)
+assert(h.pipes[14].broken)
+assert.equal(h.stock,0)
+assert(order(h,'repair',14))
+assert(!h.pipes[14].broken)
+const r=run(3)
+r.bag.tank=1
+assert(order(r,'fit',41,'tank'))
+assert.equal(capacity(r),16)
+assert(order(r,'remove',41))
+assert.equal(capacity(r),10)
+assert.equal(limit({scale:true,steel:true}),10)
+const wins=run(222)
+for(let t=0;t<36;t++){
+ if(wins.phase==='draft')take(wins,wins.draw[1])
+ if(!t){order(wins,'rotate',86);order(wins,'auto',89)}
+ for(const [i,p] of Object.entries(wins.pipes))if(p.scale)order(wins,'clean',+i)
+ if(t%6===2)order(wins,'valve',49,5)
+ if(t===4)order(wins,'fit',85,'heater')
+ if(t>=8&&t%4===0)order(wins,'switch',85)
+ if(t%6===4)order(wins,'valve',49,3)
+ if(wins.stock>7)order(wins,'vent',40)
+ step(wins)
 }
-const g={ws,id:2,cash:0,shift:3}
-for(const w of ws)w.offer=1
-start(g,1)
-for(const w of ws)assert(moves(w).some(m=>m.b.rust===-1))
-const w=ws[2]
-w.stock=100
-for(let i=0;i<8;i++)tick(g,null)
-assert.equal(g.phase,'report')
-assert.deepEqual(g.results,[60,60,60])
-assert.equal(g.cash,180)
-assert.equal(w.delivered,48)
-start(g,0)
-w.heat=95
-tick(g,moves(w).find(x=>x.heat>5))
-assert.equal(w.stock,0)
-assert.equal(w.heat,50)
-w.stock=100
-for(let i=0;i<7;i++)tick(g,null)
-assert.equal(g.results[2],-20)
-g.shift=4
-start(g,0)
-assert(!flow(w.p).on)
-console.log('Routing, scale, automation, contracts, overheating and surges passed.')
+assert.equal(wins.phase,'won')
+const loss=run(9)
+order(loss,'lay',41,5)
+while(loss.phase==='play')step(loss)
+assert.equal(loss.phase,'lost')
+// Reconfigure the steel junction to force southern flow through the bypass.
+const bypass=run(11)
+assert(order(bypass,'lay',41,12))
+assert.equal(network(bypass).get(74),73)
+assert(network(bypass).has(19))
+assert(order(bypass,'rotate',86))
+assert(network(bypass).has(89))
+const thermal=run(32)
+order(thermal,'rotate',86)
+order(thermal,'auto',89)
+for(let t=0;t<6;t++)step(thermal)
+take(thermal,thermal.draw[1])
+assert(!forecast(thermal)[1].deliveries[2].ok)
+order(thermal,'fit',85,'heater')
+assert(forecast(thermal)[1].deliveries[2].ok)
+const draw=run(91)
+for(let i=0;i<6;i++)step(draw)
+const item=draw.draw[1],count=draw.bag[item]
+take(draw,item)
+assert(draw.bag[item]>count)
+assert.equal(draw.jobs.length,3)
+console.log('Routing, heat, ledger, forecasts, automation, draft, expansion and endings passed.')

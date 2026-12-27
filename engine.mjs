@@ -1,134 +1,204 @@
-export const names=['Mill Street','King’s Cross','Royal Docks']
-export const fuels=['Flame','Water','Cog','Spark','Leaf']
-export const offers=[[24,34,30],[40,50,60],[52,62,100]]
-export function random(w,n){
- w.seed=(Math.imul(1664525,w.seed)+1013904223)>>>0
- return Math.floor(w.seed/4294967296*n)
+// Ports are bit flags, clockwise from north. All maps have ten columns.
+export const source=40, lengthOfRun=36
+export const parts={
+ steel:['Steel sleeve','Raises the limit from 8 to 16.'],
+ heater:['Reheater','Adds 40° downstream while engaged.'],
+ cooler:['Radiator','Removes 35° downstream while engaged.'],
+ tank:['Accumulator','Adds 6 storage while linked to the boiler.'],
+ governor:['Governor','Tracks one customer’s minimum automatically.'],
+ relief:['Safety valve','Vents up to 5 excess steam each turn.']
 }
-function matches(a){
- const set=new Set()
- for(let i=0;i<49;i++) for(const d of [1,7]){
-  if(d===1?i%7>4:i>=35)continue
-  if(a[i]===a[i+d]&&a[i]===a[i+2*d]) [i,i+d,i+2*d].forEach(x=>set.add(x))
+const clients=[
+ ['Infirmary',[2,2,2,2,2,2],95,165,4],
+ ['Cotton mill',[3,3,5,5,3,3],85,200,4],
+ ['Railway',[0,0,0,6],90,215,12],
+ ['Glassworks',[0,4,4,0],145,230,13],
+ ['Bathhouse',[2,2,3,2],55,115,8],
+ ['Shipyard',[0,0,5],80,200,15],
+ ['Printworks',[2,3,2,3],75,165,8],
+ ['Foundry',[4,0,0,4],155,230,14],
+ ['Laundry',[2,2,0],70,125,10]
+]
+export function spec(id){return clients[id]}
+function roll(g,n){
+ g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0
+ return Math.floor(g.seed/4294967296*n)
+}
+function tile(p,steel=false){return {p,steel,stress:0}}
+function customer(id,pos,valve){return {id,pos,valve,auto:false}}
+export function run(seed){
+ const g={seed,t:0,cash:60,rep:12,rows:10,fire:7,output:7,stock:2,vent:false,
+  pipes:{},jobs:[customer(0,19,2),customer(1,49,3),customer(2,89,0)],
+  bag:{steel:2,heater:1,cooler:1,governor:1,tank:0,relief:0},
+  deck:[3,4,5,6,7,8],phase:'play',actions:2,events:[],fulfilled:0}
+ for(let i=41;i<=48;i++)g.pipes[i]=tile(10,i<=44)
+ for(let i=14;i<=84;i+=10)if(i!==44)g.pipes[i]=tile(5)
+ for(const i of [15,16,17,18,85,86,87,88])g.pipes[i]=tile(10)
+ g.pipes[14].p=6;g.pipes[44].p=15;g.pipes[84].p=3
+ g.pipes[86].p=5
+ // A parallel line can carry the southern districts around the copper riser.
+ g.pipes[41].p=14
+ for(const i of [51,61])g.pipes[i]=tile(5,true)
+ g.pipes[71]=tile(3,true)
+ g.pipes[72]=tile(10,true)
+ g.pipes[73]=tile(10,true)
+ g.pipes[74].p=13
+ g.nextScale=5
+ g.scalePos=pickScale(g)
+ return g
+}
+function pickScale(g){
+ const candidates=Object.keys(g.pipes).filter(i=>!g.pipes[i].broken&&!g.pipes[i].scale)
+ return candidates.length?Number(candidates[roll(g,candidates.length)]):null
+}
+export function demand(job,t){
+ let [,cycle,min,max,pay]=clients[job.id]
+ // Passenger and freight locomotives alternate every four turns.
+ if(job.id===2){
+  if(t%8>=4)min=140
+  else max=130
  }
- return set
+ const low=cycle[t%cycle.length]
+ return {low,high:low?low+1:0,min,max,pay}
 }
-export function swap(w,i,j){
- if(!(Math.abs(i-j)===7||Math.abs(i-j)===1&&Math.floor(i/7)===Math.floor(j/7)))return
- const b={...w,a:w.a.slice(),q:w.q.slice()}
- const a=b.a
- ;[a[i],a[j]]=[a[j],a[i]]
- let steam=0,heat=0,chain=0,frames=[]
- for(let hit=matches(a);hit.size;hit=matches(a)){
-  frames.push({a:a.slice(),hit:[...hit]})
-  chain++
-  for(const x of hit){
-   steam+=[4,1,3,4,2][a[x]]+chain-1
-   heat+=[8,-9,4,6,1][a[x]]+2*(chain-1)
-   if(x===b.rust)b.rust=-1
-  }
-  for(let c=0;c<7;c++){
-   let to=c+42
-   for(let x=to;x>=0;x-=7)if(!hit.has(x)){a[to]=a[x];to-=7}
-   for(;to>=0;to-=7){a[to]=b.q[c];b.q[c]=random(b,5)}
+export function network(g){
+ const parent=new Map([[source,null]])
+ for(const i of parent.keys()){
+  const mask=i===source?2:g.pipes[i]?.p||0
+  for(let d=0;d<4;d++){
+   if(!(mask&(1<<d))||(d===1&&i%10===9)||(d===3&&i%10===0))continue
+   const j=i+[-10,1,10,-1][d],piece=g.pipes[j]
+   if(parent.has(j)||piece?.broken)continue
+   if(piece?piece.p&(1<<((d+2)%4)):d===1&&g.jobs.some(c=>c.pos===j))parent.set(j,i)
   }
  }
- if(chain)return {b,i,j,steam,heat,chain,frames}
+ return parent
 }
-export function moves(w){
- const list=[]
- for(let i=0;i<49;i++)for(const j of [i+1,i+7])if(j<49){
-  const m=swap(w,i,j)
-  if(m) list.push(m)
+export function capacity(g,links=network(g)){
+ let size=10
+ for(const i of links.keys())if(g.pipes[i]?.part==='tank')size+=6
+ return size
+}
+export const limit=p=>(p.steel?16:8)-(p.scale?6:0)
+function stage(g){
+ const links=network(g),temp={[source]:100+g.output*5},load={}
+ let spare=g.output+g.stock,earn=0,misses=0
+ for(const [i,prev] of links){
+  if(i===source)continue
+  const p=g.pipes[i]
+  temp[i]=p?temp[prev]-2+(p.off?0:p.part==='heater'?40:p.part==='cooler'?-35:0):temp[prev]
  }
- return list
-}
-function fill(w){
- do{
-  w.a=[]
-  for(let i=0;i<49;i++){
-   let v
-   do{v=random(w,5)}while(i%7>=2&&w.a[i-1]===v&&w.a[i-2]===v||i>=14&&w.a[i-7]===v&&w.a[i-14]===v)
-   w.a.push(v)
+ const deliveries=g.jobs.map(j=>{
+  const req=demand(j,g.t)
+  const amount=links.has(j.pos)?Math.min(spare,j.auto?req.low:j.valve):0
+  spare-=amount
+  for(let i=links.get(j.pos);i!=null&&i!==source;i=links.get(i))load[i]=(load[i]||0)+amount
+  const heat=temp[j.pos]
+  const ok=amount>=req.low&&amount<=req.high&&(!amount||heat>=req.min&&heat<=req.max)
+  if(!ok){misses++;earn-=6}
+  else if(req.low)earn+=req.pay
+  return {...req,amount,heat,ok}
+ })
+ const cap=capacity(g,links)
+ if(g.vent)spare=Math.max(0,spare-8)
+ for(const i of links.keys())if(g.pipes[i]?.part==='relief')spare-=Math.min(5,Math.max(0,spare-cap))
+ const overflow=Math.max(0,spare-cap)
+ const danger=[],burst=[]
+ for(const [key,p] of Object.entries(g.pipes)){
+  const i=Number(key)
+  const pressure=(load[i]||0)+(links.has(i)?overflow:0)
+  const hot=load[i]&&temp[i]>(p.steel?220:185)
+  if(!p.broken&&(pressure>limit(p)||hot)){
+   danger.push(i)
+   if(p.stress>=2&&!burst.length)burst.push(i)
   }
- }while(!moves(w).length)
-}
-// N E S W as four bits. Inlet at west of row 2, outlet east of row 3.
-export const rotate=p=>(p<<1&15)|(p>>3)
-export function flow(p){
- const wet=new Set(p[4]&8?[4]:[])
- for(const i of wet)for(let d=0;d<4;d++){
-  const j=i+[-4,1,4,-1][d]
-  if(Math.abs(i%4-j%4)+Math.abs((i>>2)-(j>>2))===1&&p[i]&(1<<d)&&p[j]&(1<<((d+2)%4)))wet.add(j)
  }
- return {wet,on:!!(wet.has(11)&&p[11]&2)}
+ return {links,temp,load,deliveries,cap,overflow,danger,burst,
+  stock:burst.length?0:Math.min(spare,cap),earn:earn-Math.ceil(g.output/3)-10*burst.length,misses}
 }
-export function works(id,seed){
- const w={id,seed,stock:0,heat:0,rate:6,auto:true,rust:-1,delivered:0,offer:null}
- w.q=Array.from({length:7},()=>random(w,5))
- fill(w)
- w.p=[
-  [6,12,5,12,10,12,6,9,3,3,10,10,6,10,9,3],
-  [5,6,12,9,10,9,3,12,3,10,12,3,6,5,9,3],
-  [6,12,5,9,12,3,6,9,5,6,10,10,3,9,12,3]
- ][id]
- for(const i of [[5,10],[4,2,11],[4,13,9,10]][id])w.p[i]=rotate(w.p[i])
- return w
+function draft(g){
+ const items=Object.keys(parts)
+ const job=g.deck.splice(roll(g,g.deck.length),1)[0]
+ g.draw=[job,items.splice(roll(g,items.length),1)[0],items[roll(g,items.length)]]
+ g.phase='draft'
 }
-export function start(g,offer){
- const w=g.ws.at(-1)
- w.offer=offer
- for(const b of g.ws){
-  b.delivered=0
-  if(g.shift>3&&b.id===g.id){
-   const path=[[5,9,10,11],[5,1,2,6,7,11],[8,12,13,9,10,11]][b.id]
-   const i=path[random(b,path.length)]
-   b.p[i]=rotate(b.p[i])
-   b.p[4]=rotate(b.p[4])
-  }
-  const options=moves(b).flatMap(m=>m.frames[0].hit)
-  b.rust=options[random(b,options.length)]
-  b.timer=4
-  b.note=''
- }
- g.left=8
- g.phase='play'
+export function take(g,card){
+ if(g.phase!=='draft'||!g.draw.includes(card))return
+ if(typeof card==='number'){
+  const old=g.jobs.at(-1).pos-5
+  g.pipes[old]??=tile(3)
+  g.pipes[old].p|=4
+  const end=old+30
+  for(let i=old+10;i<end;i+=10)g.pipes[i]??=tile(5)
+  g.pipes[end]=tile(3)
+  for(let i=end+1;i<end+5;i++)g.pipes[i]=tile(i===end+2?5:10)
+  g.jobs.push(customer(card,end+5,clients[card][1][g.t%clients[card][1].length]))
+  g.rows+=3
+  g.cash+=24
+ }else g.bag[card]+=card==='steel'?3:1
+ g.phase='play';g.draw=null;g.actions=2
 }
-export function tick(g,move){
- const events=[]
- for(const w of g.ws){
-  const active=w.id===g.id
-  let m=active?move:null
-  const [lo,hi,reward]=offers[w.offer]
-  if(!active&&w.auto&&w.rate&&w.stock+w.delivered<lo&&flow(w.p).on){
-   const safe=moves(w).filter(x=>w.heat+x.heat<100)
-   const value=x=>Math.min(12,x.steam)-x.heat*.24+(x.b.rust!==w.rust?15:0)
-   m=safe.sort((a,b)=>value(b)-value(a))[0]
+export function step(g,preview=false){
+ if(!preview&&g.phase!=='play')return
+ const f=stage(g)
+ g.events=[]
+ g.cash+=f.earn
+ g.rep-=f.misses
+ g.fulfilled+=f.deliveries.filter(d=>d.ok&&d.low).length
+ f.deliveries.forEach((d,i)=>{if(!d.ok)g.events.push(clients[g.jobs[i].id][0]+' missed')})
+ for(const [key,p] of Object.entries(g.pipes)){
+  const i=Number(key)
+  p.stress=f.danger.includes(i)?Math.min(2,p.stress+1):Math.max(0,p.stress-1)
+  if(f.burst.includes(i)){
+   p.broken=true;p.stress=0;g.rep--
+   g.events.push('Burst at '+coord(i))
   }
-  if(m){
-   Object.assign(w,m.b)
-   if(!moves(w).length)fill(w)
-  }
-  let heat=m?m.heat:-20
-  if(w.rust>=0&&--w.timer===0){w.rust=-1;heat+=35;events.push(names[w.id]+' • Scale burst +35°')}
-  w.heat=Math.max(0,w.heat+heat)
-  w.stock+=m?.steam||0
-  if(w.heat>=100){
-   w.stock=0;w.heat=50
-   events.push(names[w.id]+' • Boiler tripped! Reserve lost')
-  }
-  const amount=flow(w.p).on?Math.min(w.rate,w.stock):0
-  w.stock-=amount;w.delivered+=amount
-  w.note=(m?'+'+m.steam+' steam':'Cooling')+' · '+amount+' sent'
-  if(!active&&w.auto&&w.delivered>=lo&&w.rate){w.resume=w.rate;w.rate=0}
  }
- if(!--g.left){
-  g.results=g.ws.map(w=>{
-   const [lo,hi,r]=offers[w.offer]
-   return w.delivered>=lo&&w.delivered<=hi?r:-20
-  })
-  g.cash+=g.results.reduce((a,b)=>a+b,0)
-  g.phase='report'
+ g.stock=f.stock
+ g.output+=Math.sign(g.fire-g.output)*Math.min(3,Math.abs(g.fire-g.output))
+ g.actions=2;g.vent=false;g.t++
+ if(g.t===g.nextScale){
+  if(g.scalePos!==null&&g.pipes[g.scalePos]){
+   g.pipes[g.scalePos].scale=true
+   g.events.push('Scale at '+coord(g.scalePos))
+  }
+  g.nextScale+=5;g.scalePos=pickScale(g)
  }
- return events
+ if(!preview){
+  if(g.rep<=0||g.cash<0)g.phase='lost'
+  else if(g.t>=lengthOfRun)g.phase='won'
+  else if(g.t%6===0)draft(g)
+ }
+ return f
+}
+export function forecast(g){
+ const copy=structuredClone(g)
+ return Array.from({length:Math.min(5,lengthOfRun-g.t)},()=>step(copy,true))
+}
+export function coord(i){return String.fromCharCode(65+i%10)+(1+Math.floor(i/10))}
+export function order(g,type,i,value){
+ if(g.phase!=='play'||!g.actions)return false
+ const p=g.pipes[i],job=g.jobs.find(j=>j.pos===i)
+ if(type==='fire'&&[4,7,10,13,16,19,22].includes(value)&&value!==g.fire)g.fire=value
+ else if(type==='vent'&&!g.vent)g.vent=true
+ else if(type==='valve'&&job&&!job.auto&&job.valve!==value&&value>=0&&value<=7)job.valve=value
+ else if(type==='auto'&&job&&(job.auto||g.bag.governor)){
+  g.bag.governor+=job.auto?1:-1;job.auto=!job.auto
+ }
+ else if(type==='repair'&&p?.broken){p.broken=false;p.scale=false}
+ else if(type==='clean'&&p?.scale)p.scale=false
+ else if(type==='rotate'&&p&&!p.broken&&p.p!==15)p.p=(p.p<<1&15)|(p.p>>3)
+ else if(type==='lay'&&i>=0&&i<g.rows*10&&i!==source&&!job&&!p?.broken&&p?.p!==value&&value>0&&value<=15){
+  if(p)p.p=value
+  else g.pipes[i]=tile(value)
+ }
+ else if(type==='steel'&&p&&!p.steel&&g.bag.steel){p.steel=true;g.bag.steel--}
+ else if(type==='fit'&&p&&g.bag[value]&&!p.part&&['tank','heater','cooler','relief'].includes(value)){
+  p.part=value;p.off=false;g.bag[value]--
+ }
+ else if(type==='switch'&&['heater','cooler'].includes(p?.part))p.off=!p.off
+ else if(type==='remove'&&p?.part){g.bag[p.part]++;delete p.part}
+ else return false
+ g.actions--
+ return true
 }

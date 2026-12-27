@@ -1,35 +1,22 @@
-# Crown & Copper
+# Crown & Copper 0.2 · The Grand Exhibition
 
-Open **play.html** in a modern browser. It contains the complete game and runs offline. Progress is saved in local storage. Reset clears the current campaign.
+Operate a Victorian municipal steam main through six shifts of six turns. Keep the city's trust above zero and the treasury solvent. The richest surviving run wins your personal record.
 
-## First shift
+Open **play.html** in a modern browser on desktop or mobile. The game runs offline. Progress and the best finishing treasury are stored in the browser. Local files and hosted copies have separate saves. Version 0.2 has its own save slot. It leaves old match-3 saves untouched.
 
-1. For a forgiving start, sign the 40–50 steam commission. The default valve sends up to six steam each turn, or 48 over a full shift.
-2. Click pipe sections to connect the left and right arrows. Mint pipes carry steam. Pipe changes and valve settings cost no turns.
-3. Click a tile, then a highlighted neighbour. Match the numbered square within four turns to remove scale. Watch the incoming row and the heat forecast.
-4. Cool when you have steam in reserve. Cooling still sends steam. Shut the valve if another delivery would exceed your promise.
-5. After settlement, open another district. Each swap or cooling action advances every district. Select an older district in the ledger to intervene. The governor can play unattended boards but cannot repair their pipes.
+## Starting the works
 
-Three districts unlock over three shifts. From shift four onward, a pressure surge disturbs a district's pipes each shift. The campaign is open-ended. Treasury is a running score. The opening boards and refill sequences are seeded for repeatable play.
+- Select the vertical pipe at **G9** and rotate it to link the railway. Select the locomotive at **J9** and fit the governor. Check the five-turn forecast and advance.
+- Each turn allows two changes. Selecting, inspecting, and undoing are free. Check the mill before turn three. A valve setting stays in place until changed.
+- The governor tracks a customer's minimum delivery. You still manage heat. The first train is cool. The second needs a reheater on the railway branch. Manage the heater as trains alternate.
+- Select the firebox at **A5** to adjust the fire or vent after deliveries. Changes in boiler output take time. Stored steam covers peaks, but overflow adds pressure across the main.
+- Select pipes to inspect temperature and flow. Reconfigure junctions to reroute steam. A steel bypass runs below the boiler. You can lay new pipe on empty sites. Steam takes the shortest connected path, breaking ties north, east, south, west.
+- Each customer draws in ledger order. A missed range or temperature costs £6 and one trust. Copper tolerates 8 flow at up to 185°, steel 16 at up to 220°. Scale lowers flow capacity by six. A stressed pipe gains a dot each turn and loses one each safe turn. On the third strike one pipe bursts, draining storage and costing £10 and one trust. Select it to repair.
+- After each of the first five shifts pick one of three offers. A contract expands the network by three rows and adds £24. Its new branch needs connecting. Machine draws give stock to install with an action. Existing promises continue throughout the run.
+- The forecast includes already queued actions. Future columns assume unchanged settings and no new draft picks. Inspect customer tiles for exact delivery ranges. A dash in the demand column means the valve should be shut.
 
 ## Development
 
-No dependencies. Run `node test.mjs` to check the simulation and `node build.mjs` to rebuild the portable game after editing source files. For live source development serve this directory with a static HTTP server and open index.html.
+No dependencies. Run `node test.mjs` to exercise the simulation, then `node build.mjs` to regenerate both standalone copies. Serve the root over HTTP to work on the modules in index.html. GitHub Pages serves **docs/index.html** from main. Commit both generated files with source changes.
 
-- engine.mjs handles matches, district state, hazards and settlement.
-- game.mjs handles controls, local saves and rendering.
-- art.mjs and style.css provide the SVG artwork and styling.
-
-## Phones and tablets
-
-Tap **Pipes** to connect the manifold and **Boiler** to return to the board. Tap a tile to see the forecasts for each legal direction, then tap a highlighted neighbour to swap. Use **Ledger** to switch districts or toggle the governor. The game also supports landscape play. Saves are local to the browser and site, so an offline game won't transfer automatically to the hosted copy.
-
-## GitHub Pages
-
-The generated `docs/index.html` is a self-contained copy of the game. It works under a project path such as `/crown-and-copper/` and requires no server-side code.
-
-1. Use this project directory as the repository root. Commit the generated `docs/index.html` with the source.
-2. In the repository's **Settings → Pages**, choose **Deploy from a branch** and select the branch containing the game and the **/docs** folder. Save the settings.
-3. For updates, run `node test.mjs` and `node build.mjs` and commit the regenerated files.
-
-See [GitHub's publishing source guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+The previous match-3 game and its recordings are preserved in commit `a129a70`.
