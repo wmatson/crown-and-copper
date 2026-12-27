@@ -13,15 +13,49 @@ const marks={
  7:'M29 9Q48 22 45 32L52 26Q55 52 32 54Q9 52 14 29L20 35Q31 22 29 9Z',
  8:'M32 10Q67 49 32 53Q-3 49 32 10Z'
 }
+// The same metal stops are used on the cast housings and the pipe unions.
+function alloy(id,colors){
+ return `<linearGradient id="${id}" x2="1" y2=".16">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="#${c}"/>`).join('')}</linearGradient>`
+}
+document.querySelector('#defs').innerHTML+=
+ alloy('brass',['4f2c12','a86726','ffe49a','ffdd88','d89a40','976127','5d381e','e2a451','523215'])+
+ alloy('iron',['21272a','737673','d2d3c7','a3a7a2','797e7e','454d50','202728','86908e','272c2d'])+
+ `<radialGradient id="bezel" cx=".32" cy=".17" r=".87"><stop stop-color="#ffebad"/><stop offset=".4" stop-color="#d49546"/><stop offset=".81" stop-color="#734018"/><stop offset="1" stop-color="#e0a44f"/></radialGradient>
+ <radialGradient id="enamel" cx=".4" cy=".2" r=".85"><stop stop-color="#346463"/><stop offset=".75" stop-color="#112b2a"/><stop offset="1" stop-color="#090f0d"/></radialGradient>
+ <g id="bolt"><circle r="3.1" fill="#150d08"/><circle cy="-.6" r="2.5" fill="url(#bezel)"/><path d="M-1.6 1L1.6 -2" stroke="#422410"/></g>`
 export function station(id){
- return `<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="11" fill="url(#face)" stroke="#c49356" stroke-width="3"/><path fill-rule="evenodd" d="${marks[id??7]}" fill="${id==null?'url(#fire)':'#f9d397'}"/></svg>`
+ const boiler=id==null
+ return `<svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="10" fill="url(#brass)" stroke="#170f08" stroke-width="2"/>
+ <rect x="5" y="5" width="54" height="54" rx="8" fill="url(#face)"/>
+ ${[9,55].flatMap(x=>[9,55].map(y=>`<use href="#bolt" x="${x}" y="${y}"/>`)).join('')}
+ <circle cx="32" cy="32" r="25" fill="url(#bezel)" stroke="#150d08" stroke-width="2"/>
+ <circle cx="32" cy="32" r="21" fill="${boiler?'#501e0e':'url(#enamel)'}" stroke="#311e10" stroke-width="2"/>
+ <path transform="translate(5.76 5.76) scale(.82)" fill-rule="evenodd" d="${marks[id??7]}" fill="${boiler?'url(#fire)':'#ffdda1'}"/>
+ <path d="M15 25Q29 5 47 23" stroke="white" opacity=".2" fill="none" stroke-width="2"/></svg>`
 }
 export function piping(p,wet,running){
  if(p.broken)return '<span class="crack">✕</span>'
- const path=[1,2,4,8].map((bit,i)=>p.p&bit?'M32 32L'+['32 0','64 32','32 64','0 32'][i]:'').join('')
- const c=p.steel?['#485960','#aabfc3','#dce9e1']:['#663724','#bf7340','#ffd390']
- return `<svg viewBox="0 0 64 64"><g fill="none" stroke-linecap="round">
- ${[30,26,21,15,10].map((v,i)=>`<path d="${path}" stroke-width="${v}" stroke="${['#070e11',...c,wet?'#26726d':'#402e25'][i]}"/>`).join('')}
- ${running?`<path d="${path}" class="steam" stroke="#a6fff0" stroke-width="6" stroke-dasharray="5 13"/>`:''}</g>
- ${[1,2,4,8].map((bit,i)=>p.p&bit?`<g transform="rotate(${i*90} 32 32)"><rect x="15" y="2" width="34" height="7" rx="2" fill="${c[1]}" stroke="${c[2]}"/></g>`:'').join('')}</svg>`
+ const metal=p.steel?'iron':'brass'
+ const arms=[1,2,4,8].flatMap((bit,i)=>p.p&bit?[i*90]:[])
+ const junction=arms.length>2
+ const path=arms.map(angle=>`<g transform="rotate(${angle} 32 32)">
+ <rect x="18" y="0" width="28" height="33" fill="#100a06"/>
+ <rect x="20" y="0" width="24" height="33" fill="url(#${metal})"/>
+ <path d="M32 0V33" stroke="${wet?'#184945':'#483021'}" stroke-width="8"/>
+ <rect x="14" y="2" width="36" height="8" rx="2" fill="url(#${metal})" stroke="#2c1b0d" stroke-width="1.6"/>
+ <path d="M15 4H49" stroke="#fff4cb" opacity=".65"/>
+ <path d="M20 13H44" stroke="#120b08" stroke-width="2"/>
+ </g>`).join('')
+ const d=arms.map(angle=>'M32 32L'+['32 0','64 32','32 64','0 32'][angle/90]).join('')
+ const hub=junction||p.part
+ return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="url(#${metal})"/>${path}
+ <path d="${d}" stroke="${wet?'#25655e':'#3d2b18'}" stroke-width="6" stroke-linecap="round"/>
+ ${running?`<path d="${d}" class="steam" stroke="#a4ffe0" stroke-width="5" stroke-dasharray="7 11"/>`:''}
+ ${hub?`<circle cx="32" cy="32" r="15" fill="url(#bezel)" stroke="#29170e" stroke-width="2"/>
+ <circle cx="32" cy="32" r="10" stroke="#352119" stroke-width="2" fill="${p.part&&!p.off?'#9f3423':'url(#enamel)'}"/>
+ <path d="M32 22V42M22 32H42" stroke="#daaa5c" stroke-width="3"/><use href="#bolt" x="32" y="32"/>`:''}</svg>`
+}
+export function dial(level){
+ const ticks=Array.from({length:21},(_,i)=>`<path transform="rotate(${i*12-120} 32 32)" d="M32 11V${i%5?15:19}" stroke="${i>=17?'#ad3417':'#422b14'}" stroke-width="${i%5?1.2:2}"/>`).join('')
+ return `<svg class="dial" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#bezel)" stroke="#0a0806" stroke-width="2"/><circle cx="32" cy="32" r="25" fill="#f1d79f" stroke="#3f2512" stroke-width="3"/>${ticks}<path transform="rotate(${level*240-120} 32 32)" d="M32 10L35 39H29Z" fill="#9b2715"/><use href="#bolt" x="32" y="32"/><path d="M21 46H43" stroke="#715537" stroke-width="2"/></svg>`
 }

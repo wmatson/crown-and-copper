@@ -1,7 +1,8 @@
 import {source,lengthOfRun,run,step,forecast,parts,spec,demand,take,order,limit,coord} from './engine.mjs'
-import {logo,station,piping} from './art.mjs'
+import {logo,station,piping,dial} from './art.mjs'
 const root=document.querySelector('main'),modal=document.querySelector('dialog')
 const fresh=()=>run(Math.floor(Math.random()*2**32))
+let zoom=false
 let g,save=true,best=0,sel=86,undo=[],frames
 try{
  const data=JSON.parse(localStorage.getItem('cc02'))
@@ -58,6 +59,12 @@ function chart(){
   return `<span class="${d.ok?'good':'bad'}">${d.amount}/${d.low||'–'}</span>${j.id===2&&d.low?`<small>${d.min===140?'Hot':'Cool'}</small>`:''}`
  })).join('')}${row('Reserve',f=>f.stock)}${row('Excess',f=>f.overflow)}${row('Strain',f=>f.danger.length?`<span class="bad">${coord(f.danger[0])}${f.danger.length>1?' +':''}</span>`:'–')}${row('Burst',f=>f.burst.length?`<span class="bad">${f.burst.map(coord).join(' ')}</span>`:'–')}</table>`
 }
+function service(f){
+ return `<div class="row"><h2>Service ledger</h2><small>£${f.earn} net</small></div>
+ <p>Next delivery / required</p>${ledger(f)}
+ <hr><small>Last turn</small><p>${g.events.join(' · ')||(g.t?'No incidents':'Rotate G9, then fit the governor at J9. Select a station to set its valve.')}</p>
+ <small>Railway</small><p>Every fourth turn · alternates cool (90–130°) and hot (140–215°).</p><small>Next scale</small><p>${g.scalePos===null||g.nextScale>=lengthOfRun?'None':coord(g.scalePos)+' after turn '+g.nextScale}</p>`
+}
 function render(){
  frames=forecast(g)
  if(g.phase==='won')best=Math.max(best,g.cash)
@@ -69,17 +76,20 @@ function render(){
  <div class="stats">${caption('Shift',1+Math.floor(g.t/6)+' / 6')}${caption('Turn',g.t+1+' / 36')}${caption('Trust',g.rep+' / 12')}${caption('Funds','£'+g.cash)}${btn('help','Guide')}${btn('reset','Restart')}</div></header>
  ${save?'':'<p>Storage blocked · session only</p>'}
  <div class="layout">
- <section class="panel orders"><div class="row"><h2>Service ledger</h2><small>£${f.earn} net</small></div>
- <p>Next delivery / required</p>${ledger(f)}
- <hr><small>Last turn</small><p>${g.events.join(' · ')||(g.t?'No incidents':'Rotate G9, then fit the governor at J9. Select a station to set its valve.')}</p>
- <small>Railway</small><p>Every fourth turn · alternates cool (90–130°) and hot (140–215°).</p><small>Next scale</small><p>${g.scalePos===null||g.nextScale>=lengthOfRun?'None':coord(g.scalePos)+' after turn '+g.nextScale}</p></section>
- <section class="panel map"><div class="row"><h2>Steam main</h2><small>${g.rows*10} sites</small></div>
- <div class="viewport"><div class="board">${board(f)}</div></div>
- <div class="row"><span class="${f.misses||f.danger.length?'bad':'good'}">${msg}</span>${btn('forecast','Forecast')}</div></section>
+ <section class="panel orders">${service(f)}</section>
+ <section class="panel map"><div class="row plate"><h2>Steam main</h2><small>${g.rows*10} sites</small>${btn('zoom',zoom?'Fit board':'Zoom +','mobile')}</div>
+ <div class="viewport"><div class="board ${zoom?'zoomed':''}">${board(f)}</div></div>
+ <div class="row readout"><span class="${f.misses||f.danger.length?'bad':'good'}">${msg}</span><div class="shortcuts">${btn('ledger','Ledger','mobile')}${btn('forecast','Forecast')}</div></div></section>
+ <div class="mobile dispatch">
+ <div class="tickets">${g.jobs.map((j,i)=>{
+  const d=f.deliveries[i]
+  return btn('select:'+j.pos,`<span>${spec(j.id)[0]}</span><strong class="${d.ok?'good':'bad'}">${d.amount} / ${range(d)}</strong>`)
+ }).join('')}</div><div class="land-warning ${f.misses||f.danger.length?'bad':'good'}">${msg}</div>
+ <div class="log">${g.events.join(' · ')||(!g.t?'Rotate G9, then fit the governor at J9.':g.scalePos!=null&&g.nextScale<lengthOfRun?'Scale due at '+coord(g.scalePos)+' after turn '+g.nextScale:'No incidents')}</div></div>
  <aside><section class="panel"><div class="row"><h2>Difference engine</h2></div><p>Delivered / minimum · unchanged settings</p>${chart()}</section>
  <section class="panel inspector">${panel(f)}</section></aside>
  </div>
- <footer><div class="controls">${btn('select:40','Fire '+g.output+' → '+g.fire)}<span>Reserve ${g.stock}/${f.cap}</span><strong>${g.actions} actions</strong>${btn('undo','Undo','',!undo.length)}${btn('next','Advance ▸','gold')}</div></footer>`
+ <footer><div class="controls">${btn('select:40',dial(g.output/22)+'<span>Fire<strong>'+g.output+' → '+g.fire+'</strong></span>','meter')}<div class="meter">${dial(g.stock/f.cap)}<span>Reserve<strong>${g.stock}/${f.cap}</strong></span></div><strong>${g.actions} ${g.actions===1?'action':'actions'}</strong>${btn('undo','Undo','',!undo.length)}${btn('next','Advance ▸','gold')}</div></footer>`
 }
 function ending(){
  const draft=g.phase==='draft'
@@ -96,6 +106,7 @@ function ending(){
 function show(body){
  modal.innerHTML=body+btn('close','Return to main','wide')
  if(!modal.open)modal.showModal()
+ modal.scrollTop=0
 }
 const guide=`<h2>Engineer’s guide</h2>
  <p>Keep your charter for 36 turns. Finish with the largest treasury you can. Zero trust or negative funds ends the run. Every six turns, draw one new contract or machine.</p>
@@ -109,13 +120,15 @@ document.addEventListener('click',e=>{
  const raw=e.target.closest('button')?.dataset.act
  if(!raw)return
  const [type,arg]=raw.split(':'),n=Number(arg)
- const viewport=document.querySelector('.viewport'),scroll=viewport?.scrollTop||0
+ const viewport=document.querySelector('.viewport'),scroll=viewport?.scrollTop||0,left=viewport?.scrollLeft||0
  if(type==='close')return modal.close()
+ if(type==='ledger')return show(service(frames[0]))
  if(type==='help')return show(guide)
  if(type==='reset')return show('<h2>Abandon this run?</h2><p>Your best finishing treasury will remain.</p>'+btn('new','Start over','gold'))
  if(type==='forecast')return show('<h2>Difference engine</h2><p>Delivered / minimum · unchanged settings</p>'+chart())
  const old=g.phase
- if(type==='new'){g=fresh();sel=86;undo=[];modal.close()}
+ if(type==='zoom')zoom=!zoom
+ else if(type==='new'){zoom=false;g=fresh();sel=86;undo=[];modal.close()}
  else if(type==='take'){
   const item=g.draw[n]
   take(g,item)
@@ -133,13 +146,18 @@ document.addEventListener('click',e=>{
  const view=document.querySelector('.viewport')
  if(view){
   view.scrollTop=scroll
-  if(type==='select'||type==='take'){
+  view.scrollLeft=left
+  if(type==='select'||type==='take'||type==='zoom'){
    const el=view.querySelector('.selected')
    const r=el.getBoundingClientRect(),box=view.getBoundingClientRect()
+   if(r.right>box.right||r.left<box.left)view.scrollLeft+=r.left-box.left+(r.width-box.width)/2
    if(r.bottom>box.bottom||r.top<box.top)view.scrollTop+=r.top-box.top-box.height/2
   }
  }
- if(type==='select'&&matchMedia('(max-width:960px)').matches)show(panel(frames[0]))
+ if(type==='select'){
+  if(matchMedia('(max-width:960px)').matches)show(panel(frames[0]))
+  else modal.close()
+ }
  if(old!==g.phase||type==='new')window.scrollTo(0,0)
 })
 render()

@@ -4,6 +4,14 @@ Operate a Victorian municipal steam main through six shifts of six turns. Keep t
 
 Open **play.html** in a modern browser on desktop or mobile. The game runs offline. Progress and the best finishing treasury are stored in the browser. Local files and hosted copies have separate saves. Version 0.2 has its own save slot. It leaves old match-3 saves untouched.
 
+## Playing on a phone
+
+Tap **Zoom +** to enlarge the network and drag to pan. **Fit board** returns to ten columns. Larger districts scroll vertically. Use **Ledger** to jump directly to any station and **Forecast** to see five upcoming deliveries. On taller screens the customer shortcuts below the board slide sideways as the city grows.
+
+The brass dials show current fire output and stored steam. Tap **Fire** to set the target or vent steam. Each action updates the forecast immediately. Use **Undo** before advancing to take back an adjustment.
+
+[Watch a mobile shift](mobile-brass.mp4)
+
 ## Starting the works
 
 - Select the vertical pipe at **G9** and rotate it to link the railway. Select the locomotive at **J9** and fit the governor. Check the five-turn forecast and advance.
