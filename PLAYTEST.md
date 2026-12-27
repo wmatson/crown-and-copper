@@ -42,3 +42,11 @@ TRACE=foreman RUNS=1 node playtest.mjs
 ```
 
 The dispatcher and foreman estimate future demand assuming valves will be set correctly. All actions in the scored run consume the ordinary action budget. The report shows mean results across all runs including failed attempts. The win column is a percentage. A first miss value of 37 represents no misses.
+
+## Interaction and presentation pass
+
+In the original forecast, seeing two future problems meant remembering two future chores. The new version lets the player solve both now. Test this by setting the mill to five on turn three and restoring it to three on turn five. Cancel the first adjustment. The turn-five command becomes redundant, so it turns red. Restore turn three and both commands work again.
+
+The illustration doubles as feedback. The mill goes dark in an under-supplied preview. With a connected railway, enough steam, and the right temperature, the train crosses the viaduct. The highlighted route includes the actual supply path, even when it takes the steel bypass. Red remains reserved for faults on the selected line.
+
+The browser check covered planning, reload, cancellation, conflict recovery, manual pause, automatic stops, prize settlement and expansion in Chromium and WebKit. Phone layouts used emulated touch. The price of the new planner is a shorter forecast near the draft. The last turn only projects itself, since a new branch can change the next shift's network. The strategy comparison above predates this interaction change and measures balance rather than interface quality.

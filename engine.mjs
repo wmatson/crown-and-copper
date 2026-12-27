@@ -238,3 +238,23 @@ export function order(g,type,i,value){
  g.actions--
  return true
 }
+
+// Program entries use absolute zero-based turn numbers. A draft is a hard
+// boundary because the customer list and the action budget can both change.
+export function rehearse(live,program){
+ const model=structuredClone(live),views=[]
+ const end=Math.min(lengthOfRun,live.t+6-live.t%6)
+ while(model.t<end){
+  const skipped=[]
+  const jobs=program[model.t]||[]
+  jobs.forEach((cmd,i)=>{
+   if(!order(model,...cmd))skipped.push(i)
+  })
+  const state=structuredClone(model)
+  const frame=step(model,true)
+  const failed=model.rep<=0||model.cash<0
+  views.push({state,frame,skipped,failed})
+  if(failed)break
+ }
+ return views
+}

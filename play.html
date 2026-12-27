@@ -202,6 +202,111 @@ td small{font-size:10px;letter-spacing:0}
  .readout .shortcuts{flex-shrink:0}
  .log .prize{display:inline-block;margin-bottom:3px}
 }
+
+/* Exhibition clock and city */
+header{position:relative;isolation:isolate;min-height:126px;align-items:flex-end;margin:0 0 12px;padding:0 16px 10px;overflow:hidden;border-inline:1px solid #ab7748;border-bottom:3px solid #c99451;background:#121a1d}
+.city,header::before{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+header::before{content:"";z-index:-1}
+.brand{align-self:center}
+.stats{gap:22px}
+.stats strong{font-size:19px}
+.stats button{padding:8px 12px}
+.train{animation:cross 7s linear infinite}
+.plume{animation:drift 5s ease-in-out infinite alternate}
+@keyframes cross{from{transform:translateX(373px)}to{transform:translateX(1040px)}}
+@keyframes drift{to{transform:translate(5px,-4px);opacity:.22}}
+.timeline,.commands{display:flex;gap:5px;margin:9px 0}
+.timeline .tick{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0;padding:4px 8px;border-radius:4px;min-height:44px;line-height:1.1;text-align:left;letter-spacing:.6px}
+.tick span{font:600 15px Georgia;text-transform:none;color:#f4dfb7}
+.tick small{font-size:10px;letter-spacing:1px;grid-column:1/-1}
+.timeline .tick.here{border-color:#ffe19c;box-shadow:inset 0 0 0 1px #d99b58,0 0 8px #fdbd602a;background:linear-gradient(#24625b,#133a37)}
+.tick b{font-size:15px}
+.commands{justify-content:center;overflow-x:auto}
+.commands button{flex:auto;padding:6px 5px;letter-spacing:.5px}
+.map.preview{background:var(--grain),linear-gradient(120deg,#164e57,#102930 75%,#123b43);border-color:var(--mint)}
+.preview .plate small,.preview .plate h2{color:#aaf3e1}
+.viewport{max-height:min(590px,calc(100dvh - 395px));min-height:245px}
+td.focused{background:#75fdd513;box-shadow:inset 1px 0 #75fdd540,inset -1px 0 #75fdd540}
+.controls{max-width:930px}
+.readout .shortcuts{flex-shrink:0}
+@media(min-width:961px){
+ .plate{min-height:28px}
+ .map{padding:15px 18px}
+ .stats{gap:14px}
+ .commands{margin-top:12px}
+ .commands button{min-height:32px}
+ main{max-width:1290px}
+ .panel.orders,.inspector,aside>section.panel{padding:16px}
+ aside{gap:9px}
+ p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.plume,.train{animation:none}.train{transform:translateX(570px)}}
+.tile.trace{background:#f4b14536;box-shadow:inset 0 0 15px #eab94466}
+.tile.alert.trace{background:#883f20;box-shadow:inset 0 0 0 2px #ff9960}
+header::before{background:linear-gradient(90deg,#0c110fd9,transparent 36%),linear-gradient(0deg,#07100f 1%,#081413e6 18%,transparent 52%)}
+@media(max-width:960px){
+ header{min-height:110px;justify-content:flex-end;padding:0 6px 4px;margin-bottom:5px;align-items:stretch}
+ .brand svg{width:28px}
+ .plate{min-height:34px;gap:4px;padding:0 3px}
+ .plate h2{font-size:17px;flex-shrink:0}
+ .plate small{text-align:center;font-size:10px}
+ .timeline{gap:3px;margin:4px 0}
+ .tick span{font-size:13px}
+ .tick b{font-size:11px}
+ .commands{margin:6px 0}
+ .controls .gold{grid-column:auto}
+ .controls .return{grid-column:2/4}
+ .controls button[data-act=run]{min-width:96px}
+ .log{font-size:12px;padding:4px 0}
+ .city{height:calc(100% - 39px)}
+ header::before{background:linear-gradient(0deg,#081413 0%,#081413ed 34%,transparent 55%),linear-gradient(155deg,#0b1415a6,transparent 38%)}
+ .brand{position:absolute;left:6px;top:-2px}
+ .brand h1{font-size:17px}
+ .stats{gap:3px;flex-wrap:nowrap}
+ .stats button{padding:4px 7px}
+ .stats strong{font-size:15px;white-space:nowrap}
+ .panel.map{padding-top:6px;padding-bottom:6px}
+ .plate button{white-space:nowrap}
+ .commands button{flex:1;padding:4px;min-height:38px;font-size:10px}
+ .timeline .tick{padding:4px}
+ .viewport{min-height:166px;max-height:min(570px,calc(100dvh - 464px - env(safe-area-inset-bottom)))}
+ .map:has(.commands) .viewport{max-height:min(570px,calc(100dvh - 510px - env(safe-area-inset-bottom)))}
+ .tickets{margin:0}
+ .log{line-height:1.15}
+ .log .prize{font-size:12px;margin:0}
+}
+@media(max-width:365px){
+ .stats strong{font-size:12px}
+ .stats button{padding:4px;font-size:9px}
+ .stats small{font-size:9px}
+ .tick span{font-size:12px}
+}
+@media(max-width:960px) and (max-height:750px) and (orientation:portrait){
+ header{min-height:91px}
+ .brand{display:none}
+ .viewport{max-height:calc(100dvh - 384px - env(safe-area-inset-bottom))}
+ .map:has(.commands) .viewport{max-height:calc(100dvh - 429px - env(safe-area-inset-bottom))}
+}
+@media(min-width:550px) and (max-width:960px) and (max-height:540px){
+ main:has(.map){grid-template-columns:minmax(0,1fr) min(52vw,calc(100dvh - 54px))}
+ header{min-height:86px;margin:0}
+ .brand{display:none}
+ .map{padding:6px 8px}
+ .timeline{margin:0}
+ .dispatch{margin-top:14px}
+ .log{font-size:11px}
+ .land-warning{font-size:13px}
+ .controls button[data-act=run]{min-width:76px}
+ .commands button{font-size:9px}
+ .map .board:not(.zoomed){width:min(100%,max(200px,100dvh - 124px));margin:auto}
+ .stats button{padding:3px;font-size:9px}
+ .stats strong{font-size:12px}
+ .map .viewport{max-height:calc(100dvh - 123px)}
+ .map:has(.commands) .viewport{max-height:calc(100dvh - 170px)}
+ .plate small{display:block;position:fixed;left:10px;top:91px;width:calc(100vw - min(52vw,100dvh - 54px) - 40px);pointer-events:none}
+ .timeline .tick{padding-inline:2px}
+ .tick span{font-size:11px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <main id="game"></main><dialog></dialog><script type="module">// Ports are bit flags, clockwise from north. All maps have ten columns.
@@ -445,6 +550,26 @@ function order(g,type,i,value){
  return true
 }
 
+// Program entries use absolute zero-based turn numbers. A draft is a hard
+// boundary because the customer list and the action budget can both change.
+function rehearse(live,program){
+ const model=structuredClone(live),views=[]
+ const end=Math.min(lengthOfRun,live.t+6-live.t%6)
+ while(model.t<end){
+  const skipped=[]
+  const jobs=program[model.t]||[]
+  jobs.forEach((cmd,i)=>{
+   if(!order(model,...cmd))skipped.push(i)
+  })
+  const state=structuredClone(model)
+  const frame=step(model,true)
+  const failed=model.rep<=0||model.cash<0
+  views.push({state,frame,skipped,failed})
+  if(failed)break
+ }
+ return views
+}
+
 const teeth=Array.from({length:10},(_,i)=>`<path transform="rotate(${i*36} 32 32)" d="M27 13L28 5H36L37 13Z"/>`).join('')
 const logo=`<svg width="55" height="55" viewBox="0 0 64 64"><g fill="#d59655" stroke="#ffdc98">${teeth}<circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="18" fill="#14282b"/><path d="M19 25L26 31L32 21L38 31L45 25L41 39H23ZM23 42H41" stroke-width="2"/></g></svg>`
 document.querySelector('#defs').innerHTML=`<linearGradient id="face" x2="0" y2="1"><stop stop-color="#534638"/><stop offset="1" stop-color="#19191b"/></linearGradient>
@@ -480,7 +605,7 @@ function station(id){
  <path transform="translate(5.76 5.76) scale(.82)" fill-rule="evenodd" d="${marks[id??7]}" fill="${boiler?'url(#fire)':'#ffdda1'}"/>
  <path d="M15 25Q29 5 47 23" stroke="white" opacity=".2" fill="none" stroke-width="2"/></svg>`
 }
-function piping(p,wet,running){
+function piping(p,wet,flow){
  if(p.broken)return '<span class="crack">✕</span>'
  const metal=p.steel?'iron':'brass'
  const arms=[1,2,4,8].flatMap((bit,i)=>p.p&bit?[i*90]:[])
@@ -494,10 +619,12 @@ function piping(p,wet,running){
  <path d="M20 13H44" stroke="#120b08" stroke-width="2"/>
  </g>`).join('')
  const d=arms.map(angle=>'M32 32L'+['32 0','64 32','32 64','0 32'][angle/90]).join('')
+ const ends={'-10':'32 0','1':'64 32','10':'32 64','-1':'0 32'}
+ const active=flow?flow.map((delta,i)=>i?'M32 32L'+ends[delta]:'M'+ends[delta]+'L32 32').join(''):''
  const hub=junction||p.part
  return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="url(#${metal})"/>${path}
  <path d="${d}" stroke="${wet?'#25655e':'#3d2b18'}" stroke-width="6" stroke-linecap="round"/>
- ${running?`<path d="${d}" class="steam" stroke="#a4ffe0" stroke-width="5" stroke-dasharray="7 11"/>`:''}
+ ${active?`<path d="${active}" class="steam" stroke="#a4ffe0" stroke-width="5" stroke-dasharray="7 11"/>`:''}
  ${hub?`<circle cx="32" cy="32" r="15" fill="url(#bezel)" stroke="#29170e" stroke-width="2"/>
  <circle cx="32" cy="32" r="10" stroke="#352119" stroke-width="2" fill="${p.part&&!p.off?'#9f3423':'url(#enamel)'}"/>
  <path d="M32 22V42M22 32H42" stroke="#daaa5c" stroke-width="3"/><use href="#bolt" x="32" y="32"/>`:''}</svg>`
@@ -507,32 +634,87 @@ function dial(level){
  return `<svg class="dial" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#bezel)" stroke="#0a0806" stroke-width="2"/><circle cx="32" cy="32" r="25" fill="#f1d79f" stroke="#3f2512" stroke-width="3"/>${ticks}<path transform="rotate(${level*240-120} 32 32)" d="M32 10L35 39H29Z" fill="#9b2715"/><use href="#bolt" x="32" y="32"/><path d="M21 46H43" stroke="#715537" stroke-width="2"/></svg>`
 }
 
+// A cut-paper panorama. Boiler time advances from dawn to night each shift.
+function city(t,deliveries){
+ const hour=t%6
+ const [sky,horizon]=[
+  ['#49556a','#ffbb70'],['#587579','#ffe3a2'],['#648d99','#f5e6c1'],
+  ['#596579','#ffb054'],['#493756','#e4784a'],['#111c30','#476778']
+ ][hour]
+ const windows=(x,y,w,h,lit,dx=9)=>Array.from({length:w*h},(_,n)=>
+  `<rect x="${x+n%w*dx}" y="${y+Math.floor(n/w)*11}" width="5" height="8" rx=".8" fill="${lit?(n%4?'#ffcb65':'#fff2b2'):'#364046'}"/>`).join('')
+ const stack=(x,y)=>`<path d="M${x} 135l3 ${y-135}h10l4 ${135-y}Z"/><path d="M${x} ${y}h16v5h-16z"/><path d="M${x+3} ${y+9}h10" stroke="#a47043" stroke-width="2"/>
+ <g class="plume" opacity=".36" fill="#352e32">${Array.from({length:9},(_,k)=>`<ellipse cx="${x+8+k*k*1.3}" cy="${y-4-4*k}" rx="${4+k*2.5}" ry="${5+k*1.1}"/>`).join('')}</g>`
+ const [ward,mill,rail]=deliveries
+ const train=rail.low&&rail.ok
+ const sunX=340+hour*90
+ return `<svg class="city" viewBox="0 0 1000 135" preserveAspectRatio="none" role="img" aria-label="City at ${['dawn','morning','noon','afternoon','dusk','night'][hour]}. Infirmary ${ward.ok?'lit':'dark'}, mill ${mill.ok?'lit':'dark'}${train?', train crossing':''}">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".72" stop-color="${horizon}"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#fff5bf" stop-opacity=".8"/><stop offset="1" stop-color="#ffb550" stop-opacity="0"/></radialGradient>
+ </defs>
+ <path d="M0 0H1000V135H0Z" fill="url(#sky)"/>
+ <circle cx="${sunX}" cy="52" r="122" fill="url(#halo)"/>
+ <circle cx="${sunX}" cy="${[66,41,24,40,68,29][hour]}" r="${hour===5?15:27}" fill="#fff2c7"/>
+ <path d="M0 53l237 -13 -39 9 197 4 -285 7ZM555 23l220 -10 -43 6 268 -2 -62 9Z" fill="#ffe2bc" opacity=".3"/>
+ <g fill="#413c41" opacity=".36">${Array.from({length:60},(_,i)=>`<path d="M${i*17} 135V${62+i*31%38}l9 -6 9 6v75Z"/>`).join('')}
+ ${[22,162,335,402,454,757,936].map(x=>`<path d="M${x} 100V50h5l4 -25 4 25h5v50Z"/>`).join('')}</g>
+ <g fill="#25252a">
+ ${stack(39,27)}${stack(69,54)}${stack(551,31)}${stack(595,44)}${stack(936,21)}
+ <path d="M80 135V86l26 -16h68V54h10V38l18 -27 18 27v16h10v16h68l26 16v49Z"/>
+ <path d="M194 37h16v6h-16zM199 32h6v16h-6z" fill="${ward.ok?'#ffe79e':'#534743'}"/>
+ ${windows(100,87,8,3,ward.ok)}${windows(232,87,8,3,ward.ok)}${windows(184,61,5,4,ward.ok,8)}
+ <path d="M500 135V84l40 -20v20l40 -20v20l40 -20v20l40 -20v71Z"/>
+ ${windows(509,90,16,3,mill.ok)}
+ <path d="M850 130V62h6Q881 5 906 62h6v68ZM880 54V13h3v41Z"/>
+ ${windows(862,67,5,4,true)}
+ </g>
+ <g fill="#121a1d"><path d="M0 118l27 -17 40 2 18 15 50 -9 35 11 75 -4 26 -12 70 11 24 -15 30 9 40 -7 35 16 40 -1 11 7 159 -5 13 -10 45 12 45 -8 56 8 18 -12 25 7 118 -18v42H0Z"/>
+ <path d="M310 85H1000V93H310Z"/>
+ ${Array.from({length:12},(_,k)=>`<path d="M${312+k*61} 125V92h61v33h-6q-24 -53 -49 0Z"/>`).join('')}
+ ${train?`<g class="train"><path d="M0 83V63h65v20Zm70 0V63h65v20Zm70 0V56h26v12h16V54h9v14h9l8 15Z"/>${windows(5,67,6,1,true,10)}${windows(75,67,6,1,true,10)}<circle cx="202" cy="75" r="4" fill="#ffde91"/></g>`:''}
+ <path d="M0 132H1000" stroke="#bf904e" stroke-width="2"/></g></svg>`
+}
+
 
 
 const root=document.querySelector('main'),modal=document.querySelector('dialog')
 const fresh=()=>run(Math.floor(Math.random()*2**32))
+let program={},offset=0,views=[],live,playing=false,notice=""
 let zoom=false
 let g,save=true,best=0,sel=86,undo=[],frames
 try{
  const data=JSON.parse(localStorage.getItem('cc02'))
- g=data?.g;best=data?.best||0;undo=data?.undo||[]
+ g=data?.g;best=data?.best||0;undo=data?.undo||[];program=data?.program||{}
 }catch{save=false}
-g??=fresh()
+live=g??fresh()
 const btn=(action,label,cls='',disabled=false)=>`<button data-act="${action}" class="${cls}" ${disabled?'disabled':''}>${label}</button>`
-const act=(a,t,c='',off=false)=>btn(a,t,c,off||!g.actions)
+const act=(a,t,c='',off=false)=>btn(a,t,c,off||!g.actions||playing)
 const range=d=>d.setup?'Setup':d.low?d.low+'–'+d.high:'Shut'
 const caption=(a,b)=>`<div class="pair"><small>${a}</small><strong>${b}</strong></div>`
 const badge={heater:'H',cooler:'R',tank:'T',relief:'V'}
 function board(f){
+ const paths=new Map(),trace=new Set()
+ for(const [i,j] of g.jobs.entries()){
+  const served=f.deliveries[i].amount
+  for(let next=j.pos;f.links.has(next)&&next!==source;next=f.links.get(next)){
+   const at=f.links.get(next)
+   if(at===source)break
+   if(sel===j.pos)trace.add(at)
+   if(!served)continue
+   if(!paths.has(at))paths.set(at,[f.links.get(at)-at])
+   paths.get(at).push(next-at)
+  }
+ }
  let html=''
  for(let i=0;i<g.rows*10;i++){
   const p=g.pipes[i],job=g.jobs.findIndex(j=>j.pos===i)
   const label=job>=0?spec(g.jobs[job].id)[0]:i===source?'Boiler':p?.broken?'Burst':p?'Pipe':'Build'
   const warning=f.danger.includes(i)||job>=0&&!f.deliveries[job].ok
-  const icon=job>=0?station(g.jobs[job].id):i===source?station():p?piping(p,f.links.has(i),f.load[i]):''
+  const icon=job>=0?station(g.jobs[job].id):i===source?station():p?piping(p,f.links.has(i),paths.get(i)):''
   const location=i<10?String.fromCharCode(65+i):i%10===0&&i!==source?1+Math.floor(i/10):''
   const flag=p?.scale?'S':p?.part?badge[p.part]:i===g.scalePos?'◷':''
-  html+=`<button class="tile ${i===sel?'selected':''} ${warning?'alert':''} ${p?.stress?'strained':''}" aria-label="${coord(i)} ${label}" data-act="select:${i}">${icon|| (location?`<span class="axis">${location}</span>`:'')}${flag?`<i class="${p?.off?'muted':''}">${flag}</i>`:''}${p?.stress?`<em>${'•'.repeat(p.stress)}</em>`:''}</button>`
+  html+=`<button class="tile ${trace.has(i)?'trace':''} ${i===sel?'selected':''} ${warning?'alert':''} ${p?.stress?'strained':''}" aria-label="${coord(i)} ${label}" data-act="select:${i}">${icon|| (location?`<span class="axis">${location}</span>`:'')}${flag?`<i class="${p?.off?'muted':''}">${flag}</i>`:''}${p?.stress?`<em>${'•'.repeat(p.stress)}</em>`:''}</button>`
  }
  return html
 }
@@ -581,9 +763,28 @@ function ledger(f){
   return btn('select:'+j.pos,`<span>${title} ${j.auto?'⚙':''}<small>${coord(j.pos)} · ${d.heat==null?'Unlinked':d.heat+'°'}</small></span><span class="${d.ok?'good':'bad'}">${d.amount} / ${range(d)}<small>£${d.pay} · ${d.ok?(j.late>=2?'Overdue':'OK'):d.cause}</small></span>`,'job '+(j.pos===sel?'active':''))
  }).join('')
 }
+function timeline(){
+ const cells=views.map(({state,frame,skipped,failed},i)=>{
+  const queued=program[state.t]?.length||0
+  const warning=skipped.length||failed||frame.misses||frame.burst.length
+  const icon=skipped.length?'!':failed?'✕':frame.misses?'!':frame.burst.length?'✕':frame.danger.length?'▲':frame.bonus?'★':'✓'
+  return btn('time:'+i,`<span>${i===0?'Now':state.t+1}</span><b class="${warning?'bad':frame.danger.length?'':'good'}">${icon}</b><small>${queued?'●'.repeat(queued):'–'}</small>`,
+   'tick '+(offset===i?'here':''),playing)
+ }).join('')
+ return `<div class="timeline" aria-label="Select a turn to plan">${cells}</div>`
+}
+function actionList(){
+ const selected=views[offset]
+ const cmds=program[g.t]||[]
+ return cmds.map(([type,index,value],i)=>{
+  const name=type==='fit'?parts[value][0]:type==='auto'?'Governor':type==='lay'?'Reshape':type
+  const detail=['valve','fire'].includes(type)?' '+value:''
+  return btn('cancel:'+i,`${coord(index)} ${name}${detail} ×`,selected.skipped.includes(i)?'bad':'',playing)
+ }).join('')
+}
 function chart(){
- const row=(title,fn)=>`<tr><th>${title}</th>${frames.map((f,k)=>`<td>${fn(f,k)}</td>`).join('')}</tr>`
- return `<table>${row('Turn',(_,i)=>g.t+i+1)}${g.jobs.map((j,i)=>row(spec(j.id)[0],f=>{
+ const row=(title,fn)=>`<tr><th>${title}</th>${frames.map((f,k)=>`<td class="${k===offset?'focused':''}">${fn(f,k)}</td>`).join('')}</tr>`
+ return `<table>${row('Turn',(_,i)=>live.t+i+1)}${g.jobs.map((j,i)=>row(spec(j.id)[0],f=>{
   const d=f.deliveries[i]
   return `<span class="${d.ok?'good':'bad'}">${d.setup?'Prep':d.amount+'/'+(d.low||'–')}</span>${!d.ok&&d.heat!=null&&d.amount>=d.low&&d.amount<=d.high?'<small class="bad">'+d.heat+'°</small>':''}${j.id===2&&d.low?`<small>${d.min===140?'Hot':'Cool'}</small>`:''}`
  })).join('')}${row('Total due',f=>f.deliveries.reduce((sum,d)=>sum+d.low,0))}${row('Output',f=>f.output)}${row('Reserve',f=>f.bonus?'<b class="good">'+f.stock+' ★</b>':f.stock)}${row('Excess',f=>f.overflow)}${row('Strain',f=>f.danger.length?`<span class="bad">${coord(f.danger[0])}${f.danger.length>1?' +':''}</span>`:'–')}${row('Burst',f=>f.burst.length?`<span class="bad">${f.burst.map(coord).join(' ')}</span>`:'–')}</table><p class="prize">${prize()}</p>`
@@ -595,21 +796,33 @@ function service(f){
  <small>Railway</small><p>Every fourth turn · alternates cool (90–130°) and hot (140–215°).</p><small>Next scale</small><p>${g.scalePos===null||g.nextScale>=lengthOfRun?'None':coord(g.scalePos)+' after turn '+g.nextScale}</p>`
 }
 function render(){
- frames=forecast(g)
- if(g.phase==='won')best=Math.max(best,g.cash)
- if(save)try{localStorage.setItem('cc02',JSON.stringify({g,undo,best}))}catch{save=false}
- if(g.phase!=='play')return ending()
- const f=frames[0]
+ if(live.phase==='won')best=Math.max(best,live.cash)
+ if(save)try{localStorage.setItem('cc02',JSON.stringify({g:live,program,undo,best}))}catch{save=false}
+ g=live
+ if(live.phase!=='play')return ending()
+ views=rehearse(live,program)
+ offset=Math.min(offset,views.length-1)
+ g=views[offset].state
+ frames=views.map(v=>v.frame)
+ const f=frames[offset]
+ const conflict=views[offset].skipped.length
+ const queued=program[g.t]?.length
+ const focus=views.find(v=>v.skipped.length||v.failed||v.frame.burst.length||v.frame.misses)
+ const alert=focus?'Check turn '+(focus.state.t+1):'Service clear'
+ const description=conflict?'Remove red order':notice||(
+  offset?'Preview · Turn '+(g.t+1):playing?'Running shift':alert)
  const problem=f.deliveries.findIndex(d=>!d.ok)
  const issue=problem<0?'':spec(g.jobs[problem].id)[0]+' · '+risk(f.deliveries[problem])+(f.misses>1?' (+'+(f.misses-1)+')':'')
  const msg=f.burst.length?'Burst on advance · '+f.burst.map(coord).join(', '):f.danger.length?'Strain · '+f.danger.slice(0,3).map(coord).join(', ')+(f.danger.length>3?' +'+(f.danger.length-3):''):issue||(f.bonus?'Perfect shift · +£24':'All orders covered')
- root.innerHTML=`<header><div class="brand">${logo}<div><h1>Crown &amp; Copper</h1><small>The Grand Exhibition · 0.2</small></div></div>
- <div class="stats">${caption('Shift',1+Math.floor(g.t/6)+' / 6')}${caption('Turn',g.t+1+' / 36')}${caption('Trust',g.rep+' / 12')}${caption('Funds','£'+g.cash)}${btn('help','Guide')}${btn('reset','Restart')}</div></header>
+ root.innerHTML=`<header>${city(g.t,f.deliveries)}<div class="brand">${logo}<div><h1>Crown &amp; Copper</h1><small>The Grand Exhibition</small></div></div>
+ <div class="stats">${caption('Shift',1+Math.floor(g.t/6)+' / 6')}${caption(offset?'Plan':'Turn',g.t+1+' / 36')}${caption('Trust',g.rep+' / 12')}${caption('Funds','£'+g.cash)}${btn('help','Guide')}${btn('reset','Restart')}</div></header>
  ${save?'':'<p>Storage blocked · session only</p>'}
  <div class="layout">
  <section class="panel orders">${service(f)}</section>
- <section class="panel map"><div class="row plate"><h2>Steam main</h2><small>${g.rows*10} sites</small>${btn('zoom',zoom?'Fit board':'Zoom +','mobile')}</div>
+ <section class="panel map ${offset?'preview':''}"><div class="row plate"><h2>Plan shift</h2><small class="${conflict?'bad':''}">${description}</small>${btn('zoom',zoom?'Fit board':'Zoom +','mobile')}</div>
+ ${timeline()}
  <div class="viewport"><div class="board ${zoom?'zoomed':''}">${board(f)}</div></div>
+ ${queued?`<div class="commands">${actionList()}</div>`:''}
  <div class="row readout"><span class="${f.misses||f.danger.length?'bad':'good'}">${msg}</span><div class="shortcuts">${btn('ledger','Ledger','mobile')}${btn('forecast','Forecast')}</div></div></section>
  <div class="mobile dispatch">
  <div class="tickets">${g.jobs.map((j,i)=>{
@@ -617,10 +830,11 @@ function render(){
   return btn('select:'+j.pos,`<span>${spec(j.id)[0]}</span><strong class="${d.ok?'good':'bad'}">${d.amount} / ${range(d)}</strong>`)
  }).join('')}</div><div class="land-warning ${f.misses||f.danger.length?'bad':'good'}">${msg}</div>
  <div class="log"><span class="prize">${prize()}</span><br>${g.events.join(' · ')||(!g.t?'Rotate G9, then fit the governor at J9.':g.scalePos!=null&&g.nextScale<lengthOfRun?'Scale due at '+coord(g.scalePos)+' after turn '+g.nextScale:'No incidents')}</div></div>
- <aside><section class="panel"><div class="row"><h2>Difference engine</h2></div><p>Delivered / minimum · unchanged settings</p>${chart()}</section>
+ <aside><section class="panel"><div class="row"><h2>Difference engine</h2></div><p>Delivered / minimum · scheduled orders</p>${chart()}</section>
  <section class="panel inspector">${panel(f)}</section></aside>
  </div>
- <footer><div class="controls">${btn('select:40',dial(g.output/22)+'<span>Fire<strong>'+g.output+' → '+g.fire+'</strong></span>','meter')}<div class="meter">${dial(g.stock/f.cap)}<span>Reserve<strong>${g.stock}/${f.cap}</strong></span></div><strong>${g.actions} ${g.actions===1?'action':'actions'}</strong>${btn('undo','Undo','',!undo.length)}${btn('next','Advance ▸','gold')}</div></footer>`
+ <footer><div class="controls">${btn('select:40',dial(g.output/22)+'<span>Fire<strong>'+g.output+' → '+g.fire+'</strong></span>','meter')}<div class="meter">${dial(g.stock/f.cap)}<span>Reserve<strong>${g.stock}/${f.cap}</strong></span></div><strong>${g.actions} ${g.actions===1?'action':'actions'}</strong>${btn('undo','Undo','',playing||(!queued&&(offset>0||!undo.length)))}
+ ${offset?btn('time:0','Back to now','gold return'):playing?btn('stop','Pause','gold return'):btn('run','Run shift')+btn('next','Advance ▸','gold',!!conflict)}</div></footer>`
 }
 function ending(){
  const draft=g.phase==='draft'
@@ -644,36 +858,77 @@ const guide=`<h2>Engineer’s guide</h2>
  <p>Keep your charter for 36 turns. Finish with the largest treasury you can. Zero trust or negative funds ends the run. Every six turns, draw one new contract or machine.</p>
  <p>Earn £24 for a shift with no misses or bursts if your final reserve also meets the exhibition target. A star in the forecast marks a projected prize.</p>
  <p>New customers allow two setup turns. Leave their valve shut during setup. Select the highlighted G junction and choose direct or loop. Check its temperature again after changing fire.</p>
+ <h3>Plan the shift</h3>
+ <p>Choose a numbered turn to preview the city and schedule work. Each dot represents one order. Select a customer to trace its supply line in gold. Tap an order to cancel it. Undo affects the selected turn only. Return to Now to advance. A red order can no longer run after earlier edits. Remove it or restore its prerequisites.</p>
+ <p>Run shift stops before a missed order, burst, invalid command or loss. Advance plays one turn even if service will fail. Each draft starts a fresh plan. Lit windows show successful service. A train crosses when its order is filled.</p>
  <h3>First train</h3><p>Rotate G9 to link the railway. Select the locomotive at J9 and fit your governor. It opens the valve only when a train is due. Train 4 needs 90–130°. Train 8 needs 140–215°. Fit a reheater on F9 after the first train. Toggle it for later trains. Inspect the ledger before advancing.</p>
  <p>Each turn allows two changes, rising to three with five customers. Select a pipe to inspect or reshape it. Empty squares accept new pipe. Matching ends connect. Steam takes the shortest connected path, checking north, east, south then west. Stations accept steam from the left.</p>
  <p>Customers draw in ledger order. Their valves stay set. Supply within the stated range and temperature to earn the fee. Shut means zero. Every miss costs £6 and one trust. From the third consecutive missed delivery to the same customer, each costs two trust. Shut turns don’t reset the streak. A successful delivery does. Select a station to check its heat range. A governor tracks its minimum but cannot fix temperature or missing supply.</p>
  <p>Fire changes take effect after delivery, moving output by up to three each turn. Each three units or fraction costs £1. Boiler heat starts at 100° plus 5° per unit. Each pipe loses 2°. Fit H heaters or R radiators to adjust heat. T tanks add storage and V relief valves vent excess.</p>
  <p>Surplus fills storage. Overflow adds pressure to every connected pipe. Vent from A5 to dump up to eight after delivery. Copper tolerates 8 flow and 185°, steel 16 and 220°. S scale reduces flow tolerance by 6. The clock marks the next deposit.</p>
- <p>Strain adds a dot per turn. Rest removes one. A third dot bursts one pipe per turn, empties storage and costs £10 and one trust. Select broken pipe to repair it. Forecasts assume unchanged settings and no new draws.</p>`
+ <p>Strain adds a dot per turn. Rest removes one. A third dot bursts one pipe per turn, empties storage and costs £10 and one trust. Select broken pipe to repair it. Forecasts include queued work through the next draft.</p>`
+function progress(){
+ const resolved=step(g)
+ notice='Turn '+g.t+' · '+(resolved.earn<0?'−':'+')+'£'+Math.abs(resolved.earn)
+ delete program[live.t]
+ live=g;undo=[];offset=0
+ if(live.phase!=='play'){playing=false;program={}}
+}
+let timer
+function autoplay(){
+ if(!playing)return
+ const view=views[0]
+ if(view.skipped.length||view.failed||view.frame.misses||view.frame.burst.length){
+  playing=false
+  notice='Paused · check service'
+ }else progress()
+ const {scrollLeft,scrollTop}=document.querySelector('.viewport')
+ render()
+ const next=document.querySelector('.viewport')
+ if(next)next.scrollTo(scrollLeft,scrollTop)
+ else window.scrollTo(0,0)
+ if(playing)timer=setTimeout(autoplay,1150)
+}
 document.addEventListener('click',e=>{
  const raw=e.target.closest('button')?.dataset.act
  if(!raw)return
- const [type,arg]=raw.split(':'),n=Number(arg)
+ const [type,arg]=raw.split(':'),n=arg==null?null:Number(arg)
+ if(playing&&type!=='stop'){
+  clearTimeout(timer)
+  playing=false
+  const {scrollLeft,scrollTop}=document.querySelector('.viewport')
+  render()
+  document.querySelector('.viewport').scrollTo(scrollLeft,scrollTop)
+ }
  const viewport=document.querySelector('.viewport'),scroll=viewport?.scrollTop||0,left=viewport?.scrollLeft||0
  if(type==='close')return modal.close()
- if(type==='ledger')return show(service(frames[0]))
+ if(type==='ledger')return show(service(frames[offset]))
  if(type==='help')return show(guide)
  if(type==='reset')return show('<h2>Abandon this run?</h2><p>Your best finishing treasury will remain.</p>'+btn('new','Start over','gold'))
- if(type==='forecast')return show('<h2>Difference engine</h2><p>Delivered / minimum · unchanged settings</p>'+chart())
+ if(type==='forecast')return show('<h2>Difference engine</h2><p>Delivered / minimum · scheduled orders</p>'+chart())
  const old=g.phase,expanded=type==='take'&&typeof g.draw[n]==='number'
- if(type==='zoom')zoom=!zoom
- else if(type==='new'){zoom=false;g=fresh();sel=86;undo=[];modal.close()}
+ notice=''
+ if(type==='run'){playing=true;autoplay();return}
+ if(type==='stop'){clearTimeout(timer);playing=false}
+ else if(type==='time'){offset=n;modal.close()}
+ else if(type==='zoom')zoom=!zoom
+ else if(type==='new'){zoom=false;live=fresh();offset=0;program={};sel=86;undo=[];modal.close()}
  else if(type==='take'){
   const item=g.draw[n]
   take(g,item)
   if(typeof item==='number')sel=g.jobs.at(-1).pos-3
- }else if(type==='next'){step(g);undo=[]}
- else if(type==='undo'){g=undo.pop()}
+ }else if(type==='next')progress()
+ else if(type==='cancel')program[g.t].splice(n,1)
+ else if(type==='undo'){
+  if(program[g.t]?.length)program[g.t].pop()
+  else if(!offset&&undo.length)live=undo.pop()
+ }
  else if(type==='select')sel=n
  else{
-  const before=structuredClone(g)
-  if(!order(g,type,sel,type==='fit'?arg:n))return
-  undo.push(before)
+  const cmd=[type,sel,type==='fit'?arg:n]
+  if(!order(structuredClone(g),...cmd))return
+  if(!program[g.t])program[g.t]=[]
+  program[g.t].push(cmd)
   modal.close()
  }
  render()
@@ -681,7 +936,7 @@ document.addEventListener('click',e=>{
  if(view){
   view.scrollTop=scroll
   view.scrollLeft=left
-  if(type==='select'||type==='take'||type==='zoom'){
+  if(type==='select'||type==='take'||type==='zoom'||type==='rotate'){
    const el=view.querySelector('.selected')
    const r=el.getBoundingClientRect(),box=view.getBoundingClientRect()
    if(r.right>box.right||r.left<box.left)view.scrollLeft+=r.left-box.left+(r.width-box.width)/2
@@ -689,7 +944,7 @@ document.addEventListener('click',e=>{
   }
  }
  if(type==='select'||expanded){
-  if(matchMedia('(max-width:960px)').matches)show(panel(frames[0]))
+  if(matchMedia('(max-width:960px)').matches)show(panel(frames[offset]))
   else modal.close()
  }
  if(old!==g.phase||type==='new')window.scrollTo(0,0)

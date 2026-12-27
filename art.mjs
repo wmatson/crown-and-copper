@@ -33,7 +33,7 @@ export function station(id){
  <path transform="translate(5.76 5.76) scale(.82)" fill-rule="evenodd" d="${marks[id??7]}" fill="${boiler?'url(#fire)':'#ffdda1'}"/>
  <path d="M15 25Q29 5 47 23" stroke="white" opacity=".2" fill="none" stroke-width="2"/></svg>`
 }
-export function piping(p,wet,running){
+export function piping(p,wet,flow){
  if(p.broken)return '<span class="crack">✕</span>'
  const metal=p.steel?'iron':'brass'
  const arms=[1,2,4,8].flatMap((bit,i)=>p.p&bit?[i*90]:[])
@@ -47,10 +47,12 @@ export function piping(p,wet,running){
  <path d="M20 13H44" stroke="#120b08" stroke-width="2"/>
  </g>`).join('')
  const d=arms.map(angle=>'M32 32L'+['32 0','64 32','32 64','0 32'][angle/90]).join('')
+ const ends={'-10':'32 0','1':'64 32','10':'32 64','-1':'0 32'}
+ const active=flow?flow.map((delta,i)=>i?'M32 32L'+ends[delta]:'M'+ends[delta]+'L32 32').join(''):''
  const hub=junction||p.part
  return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="url(#${metal})"/>${path}
  <path d="${d}" stroke="${wet?'#25655e':'#3d2b18'}" stroke-width="6" stroke-linecap="round"/>
- ${running?`<path d="${d}" class="steam" stroke="#a4ffe0" stroke-width="5" stroke-dasharray="7 11"/>`:''}
+ ${active?`<path d="${active}" class="steam" stroke="#a4ffe0" stroke-width="5" stroke-dasharray="7 11"/>`:''}
  ${hub?`<circle cx="32" cy="32" r="15" fill="url(#bezel)" stroke="#29170e" stroke-width="2"/>
  <circle cx="32" cy="32" r="10" stroke="#352119" stroke-width="2" fill="${p.part&&!p.off?'#9f3423':'url(#enamel)'}"/>
  <path d="M32 22V42M22 32H42" stroke="#daaa5c" stroke-width="3"/><use href="#bolt" x="32" y="32"/>`:''}</svg>`
@@ -58,4 +60,46 @@ export function piping(p,wet,running){
 export function dial(level){
  const ticks=Array.from({length:21},(_,i)=>`<path transform="rotate(${i*12-120} 32 32)" d="M32 11V${i%5?15:19}" stroke="${i>=17?'#ad3417':'#422b14'}" stroke-width="${i%5?1.2:2}"/>`).join('')
  return `<svg class="dial" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="url(#bezel)" stroke="#0a0806" stroke-width="2"/><circle cx="32" cy="32" r="25" fill="#f1d79f" stroke="#3f2512" stroke-width="3"/>${ticks}<path transform="rotate(${level*240-120} 32 32)" d="M32 10L35 39H29Z" fill="#9b2715"/><use href="#bolt" x="32" y="32"/><path d="M21 46H43" stroke="#715537" stroke-width="2"/></svg>`
+}
+
+// A cut-paper panorama. Boiler time advances from dawn to night each shift.
+export function city(t,deliveries){
+ const hour=t%6
+ const [sky,horizon]=[
+  ['#49556a','#ffbb70'],['#587579','#ffe3a2'],['#648d99','#f5e6c1'],
+  ['#596579','#ffb054'],['#493756','#e4784a'],['#111c30','#476778']
+ ][hour]
+ const windows=(x,y,w,h,lit,dx=9)=>Array.from({length:w*h},(_,n)=>
+  `<rect x="${x+n%w*dx}" y="${y+Math.floor(n/w)*11}" width="5" height="8" rx=".8" fill="${lit?(n%4?'#ffcb65':'#fff2b2'):'#364046'}"/>`).join('')
+ const stack=(x,y)=>`<path d="M${x} 135l3 ${y-135}h10l4 ${135-y}Z"/><path d="M${x} ${y}h16v5h-16z"/><path d="M${x+3} ${y+9}h10" stroke="#a47043" stroke-width="2"/>
+ <g class="plume" opacity=".36" fill="#352e32">${Array.from({length:9},(_,k)=>`<ellipse cx="${x+8+k*k*1.3}" cy="${y-4-4*k}" rx="${4+k*2.5}" ry="${5+k*1.1}"/>`).join('')}</g>`
+ const [ward,mill,rail]=deliveries
+ const train=rail.low&&rail.ok
+ const sunX=340+hour*90
+ return `<svg class="city" viewBox="0 0 1000 135" preserveAspectRatio="none" role="img" aria-label="City at ${['dawn','morning','noon','afternoon','dusk','night'][hour]}. Infirmary ${ward.ok?'lit':'dark'}, mill ${mill.ok?'lit':'dark'}${train?', train crossing':''}">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".72" stop-color="${horizon}"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#fff5bf" stop-opacity=".8"/><stop offset="1" stop-color="#ffb550" stop-opacity="0"/></radialGradient>
+ </defs>
+ <path d="M0 0H1000V135H0Z" fill="url(#sky)"/>
+ <circle cx="${sunX}" cy="52" r="122" fill="url(#halo)"/>
+ <circle cx="${sunX}" cy="${[66,41,24,40,68,29][hour]}" r="${hour===5?15:27}" fill="#fff2c7"/>
+ <path d="M0 53l237 -13 -39 9 197 4 -285 7ZM555 23l220 -10 -43 6 268 -2 -62 9Z" fill="#ffe2bc" opacity=".3"/>
+ <g fill="#413c41" opacity=".36">${Array.from({length:60},(_,i)=>`<path d="M${i*17} 135V${62+i*31%38}l9 -6 9 6v75Z"/>`).join('')}
+ ${[22,162,335,402,454,757,936].map(x=>`<path d="M${x} 100V50h5l4 -25 4 25h5v50Z"/>`).join('')}</g>
+ <g fill="#25252a">
+ ${stack(39,27)}${stack(69,54)}${stack(551,31)}${stack(595,44)}${stack(936,21)}
+ <path d="M80 135V86l26 -16h68V54h10V38l18 -27 18 27v16h10v16h68l26 16v49Z"/>
+ <path d="M194 37h16v6h-16zM199 32h6v16h-6z" fill="${ward.ok?'#ffe79e':'#534743'}"/>
+ ${windows(100,87,8,3,ward.ok)}${windows(232,87,8,3,ward.ok)}${windows(184,61,5,4,ward.ok,8)}
+ <path d="M500 135V84l40 -20v20l40 -20v20l40 -20v20l40 -20v71Z"/>
+ ${windows(509,90,16,3,mill.ok)}
+ <path d="M850 130V62h6Q881 5 906 62h6v68ZM880 54V13h3v41Z"/>
+ ${windows(862,67,5,4,true)}
+ </g>
+ <g fill="#121a1d"><path d="M0 118l27 -17 40 2 18 15 50 -9 35 11 75 -4 26 -12 70 11 24 -15 30 9 40 -7 35 16 40 -1 11 7 159 -5 13 -10 45 12 45 -8 56 8 18 -12 25 7 118 -18v42H0Z"/>
+ <path d="M310 85H1000V93H310Z"/>
+ ${Array.from({length:12},(_,k)=>`<path d="M${312+k*61} 125V92h61v33h-6q-24 -53 -49 0Z"/>`).join('')}
+ ${train?`<g class="train"><path d="M0 83V63h65v20Zm70 0V63h65v20Zm70 0V56h26v12h16V54h9v14h9l8 15Z"/>${windows(5,67,6,1,true,10)}${windows(75,67,6,1,true,10)}<circle cx="202" cy="75" r="4" fill="#ffde91"/></g>`:''}
+ <path d="M0 132H1000" stroke="#bf904e" stroke-width="2"/></g></svg>`
 }

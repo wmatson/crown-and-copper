@@ -140,3 +140,24 @@ order(neglected,'fit',85,'heater')
 step(neglected);step(neglected)
 assert.equal(step(neglected).deliveries[2].late,0)
 console.log('Routing, forecasting, prizes, drafts, setup, trust and endings passed.')
+import {rehearse} from './engine.mjs'
+const opening=run(12)
+const program={
+ 0:[['rotate',86],['auto',89]],
+ 2:[['valve',49,5]],4:[['valve',49,3],['fit',85,'heater']]
+}
+const plan=rehearse(opening,program)
+assert.equal(plan.length,6)
+assert.deepEqual(opening,run(12))
+assert.equal(plan[5].frame.bonus,24)
+assert.equal(plan[2].state.actions,1)
+assert.equal(plan[3].state.actions,2)
+assert.equal(plan[3].frame.deliveries[2].amount,6)
+assert.equal(rehearse(opening,{1:[['valve',49,3]]})[1].skipped[0],0)
+for(const v of plan){
+ for(const cmd of program[opening.t]||[])assert(order(opening,...cmd))
+ assert.deepEqual(opening,v.state)
+ assert.deepEqual(step(opening),v.frame)
+}
+assert.equal(opening.phase,'draft')
+console.log('Shift rehearsal and execution agree.')
