@@ -11,7 +11,8 @@ const marks={
  5:'M12 34H52L41 48H23ZM30 10L14 30H30ZM34 14V30H48Z',
  6:'M17 12H47V52H17ZM22 18V32H42V18ZM22 37V40H42V37ZM22 44V47H38V44Z',
  7:'M29 9Q48 22 45 32L52 26Q55 52 32 54Q9 52 14 29L20 35Q31 22 29 9Z',
- 8:'M32 10Q67 49 32 53Q-3 49 32 10Z'
+ 8:'M32 10Q67 49 32 53Q-3 49 32 10Z',
+ 9:'M9 30L32 11 43 20V13H50V26L55 30H49V51H35V36H28V51H15V30Z'
 }
 // The same metal stops are used on the cast housings and the pipe unions.
 function alloy(id,colors){
@@ -63,8 +64,12 @@ export function dial(level){
 }
 
 // A cut-paper panorama. Boiler time advances from dawn to night each shift.
-export function city(t,deliveries){
- const hour=t%6
+export function city(g,deliveries,wheel=false){
+ const t=g.t, hour=t%6
+ const winter=t>=36&&t<48
+ const autumn=t>=24&&t<36
+ const built=key=>g.works.includes(key)
+ const completed=g.history.some(h=>h.choice==='show'&&h.held===2)
  const [sky,horizon]=[
   ['#49556a','#ffbb70'],['#587579','#ffe3a2'],['#648d99','#f5e6c1'],
   ['#596579','#ffb054'],['#493756','#e4784a'],['#111c30','#476778']
@@ -73,12 +78,23 @@ export function city(t,deliveries){
   `<rect x="${x+n%w*dx}" y="${y+Math.floor(n/w)*11}" width="5" height="8" rx=".8" fill="${lit?(n%4?'#ffcb65':'#fff2b2'):'#364046'}"/>`).join('')
  const stack=(x,y)=>`<path d="M${x} 135l3 ${y-135}h10l4 ${135-y}Z"/><path d="M${x} ${y}h16v5h-16z"/><path d="M${x+3} ${y+9}h10" stroke="#a47043" stroke-width="2"/>
  <g class="plume" opacity=".36" fill="#352e32">${Array.from({length:9},(_,k)=>`<ellipse cx="${x+8+k*k*1.3}" cy="${y-4-4*k}" rx="${4+k*2.5}" ry="${5+k*1.1}"/>`).join('')}</g>`
- const [ward,mill,rail]=deliveries
+ const [ward,row,mill,rail]=deliveries
+ const neighbourhood=g.jobs.slice(4).map((j,n)=>{
+  const x=315+n*28,h=29+n*37%34
+  return `<path d="M${x} 110V${h+8}l14 -9 14 9V110Z"/>${windows(x+4,h+13,3,3,deliveries[n+4]?.ok,8)}`
+ }).join('')
+ const snow=winter?`<g class="snow" fill="#fbfbff">${Array.from({length:110},(_,i)=>`<circle cx="${(i*947+i*i*19)%1010}" cy="${(i*i+21*i)%143-14}" r="${.8+i%6*.3}" opacity="${.32+i%7*.1}"/>`).join('')}</g>`:''
+ const spinning=wheel||completed
+ const fair=spinning?`<g fill="none" stroke="${wheel?'#ffe096':'#362b2b'}" stroke-width="2.6"><path d="M696 122L731 50L766 122" stroke-width="6"/><g class="wheel"><circle cx="731" cy="50" r="44"/><circle cx="731" cy="50" r="40"/>${Array.from({length:14},(_,i)=>`<g transform="rotate(${i*360/14} 731 50)"><path d="M731 50V6"/><circle cx="731" cy="6" r="3.5" fill="#ffbf59"/></g>`).join('')}</g></g>`:''
+ const additions=`${built('hall')?`<path d="M230 112V66l33 -29 33 29v46Z"/><path d="M263 37V16l19 5 -19 6" stroke="#9d4124" fill="#e7642e"/>${windows(242,68,5,3,true)}`:''}
+ ${built('foundry')?`<path d="M470 116V74l38 -14v56Z"/>${stack(481,32)}${windows(475,79,4,3,true)}`:''}
+ ${built('cistern')?`<path d="M785 100V39h44v61M779 38l28 -22 28 22" fill="#1c3236"/><path d="M785 43h44m-44 18h44m-44 7h44" stroke="#d99654" stroke-width="3"/>${windows(791,75,4,2,true)}`:''}
+ ${built('spans')?`<path d="M312 82Q364 7 416 82Q468 7 520 82" fill="none" stroke="#523d31" stroke-width="5"/>${Array.from({length:17},(_,i)=>`<path d="M${312+13*i} 83v-${(4-(i%8-4)**2/4)*9}" stroke="#94673e" stroke-width="3"/>`).join('')}`:''}`
  const train=rail.low&&rail.ok
  const sunX=340+hour*90
- return `<svg class="city" viewBox="0 0 1000 135" preserveAspectRatio="none" role="img" aria-label="City at ${['dawn','morning','noon','afternoon','dusk','night'][hour]}. Infirmary ${ward.ok?'lit':'dark'}, mill ${mill.ok?'lit':'dark'}${train?', train crossing':''}">
+ return `<svg class="city" viewBox="0 0 1000 135" preserveAspectRatio="none" role="img" aria-label="City at ${['dawn','morning','noon','afternoon','dusk','night'][hour]}. Infirmary ${ward.ok?'lit':'dark'}, Brick Row ${row.ok?'lit':'dark'}, mill ${mill.ok?'lit':'dark'}${train?', train crossing':''}">
  <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".72" stop-color="${horizon}"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="${winter?'#263856':sky}"/><stop offset=".72" stop-color="${winter?'#c4d1da':autumn?'#e59554':horizon}"/></linearGradient>
  <radialGradient id="halo"><stop stop-color="#fff5bf" stop-opacity=".8"/><stop offset="1" stop-color="#ffb550" stop-opacity="0"/></radialGradient>
  </defs>
  <path d="M0 0H1000V135H0Z" fill="url(#sky)"/>
@@ -87,7 +103,11 @@ export function city(t,deliveries){
  <path d="M0 53l237 -13 -39 9 197 4 -285 7ZM555 23l220 -10 -43 6 268 -2 -62 9Z" fill="#ffe2bc" opacity=".3"/>
  <g fill="#413c41" opacity=".36">${Array.from({length:60},(_,i)=>`<path d="M${i*17} 135V${62+i*31%38}l9 -6 9 6v75Z"/>`).join('')}
  ${[22,162,335,402,454,757,936].map(x=>`<path d="M${x} 100V50h5l4 -25 4 25h5v50Z"/>`).join('')}</g>
+ ${fair}
  <g fill="#25252a">
+ <path d="M679 125V80l16 -11 18 12 17 -11 17 11 17 -11 17 10v45Z"/>
+ ${windows(683,83,11,3,row.ok)}
+ ${neighbourhood}
  ${stack(39,27)}${stack(69,54)}${stack(551,31)}${stack(595,44)}${stack(936,21)}
  <path d="M80 135V86l26 -16h68V54h10V38l18 -27 18 27v16h10v16h68l26 16v49Z"/>
  <path d="M194 37h16v6h-16zM199 32h6v16h-6z" fill="${ward.ok?'#ffe79e':'#534743'}"/>
@@ -96,10 +116,53 @@ export function city(t,deliveries){
  ${windows(509,90,16,3,mill.ok)}
  <path d="M850 130V62h6Q881 5 906 62h6v68ZM880 54V13h3v41Z"/>
  ${windows(862,67,5,4,true)}
+ ${additions}
  </g>
  <g fill="#121a1d"><path d="M0 118l27 -17 40 2 18 15 50 -9 35 11 75 -4 26 -12 70 11 24 -15 30 9 40 -7 35 16 40 -1 11 7 159 -5 13 -10 45 12 45 -8 56 8 18 -12 25 7 118 -18v42H0Z"/>
  <path d="M310 85H1000V93H310Z"/>
  ${Array.from({length:12},(_,k)=>`<path d="M${312+k*61} 125V92h61v33h-6q-24 -53 -49 0Z"/>`).join('')}
  ${train?`<g class="train"><path d="M0 83V63h65v20Zm70 0V63h65v20Zm70 0V56h26v12h16V54h9v14h9l8 15Z"/>${windows(5,67,6,1,true,10)}${windows(75,67,6,1,true,10)}<circle cx="202" cy="75" r="4" fill="#ffde91"/></g>`:''}
- <path d="M0 132H1000" stroke="#bf904e" stroke-width="2"/></g></svg>`
+ <path d="M0 132H1000" stroke="#bf904e" stroke-width="2"/></g>${snow}</svg>`
+}
+
+export function face(id){
+ return `<span class="face" style="background-position:${id%4*100/3}% ${Math.floor(id/4)*50}%" aria-hidden="true"></span>`
+}
+export function plate(index,ending=false){
+ const detail=ending?['A brass key on papers in a dark engine office','Workmen patch a pipe at dawn in the snow','The chief engineer hands the key to an apprentice','Balloons rise over a thriving canal city in the spring']:['The infirmary by the river in bloom','The Great Wheel at the summer exhibition','A repair crew on the autumn canal','A train crossing the winter viaduct at night']
+ return `<div class="plate-picture scene${index}" role="img" aria-label="${detail[index]}"></div>`
+}
+const symbols={
+  works:'M2 10L12 3L22 10ZM3 21H21M5 18H19M6 12V17M12 12V17M18 12V17',
+  mail:'M2 5H22V19H2ZM3 6L12 13L21 6M3 18L9 11M21 18L15 11',
+  chart:'M4 20V13H7V20ZM11 20V9H14V20ZM18 20V5H21V20ZM3 9L10 4L14 6L20 2',
+  book:'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
+  bridge:'M2 18V7M22 18V7M2 13H22M4 7Q12 18 20 7M3 20L6 19L9 20L12 19L15 20L18 19L21 20',
+  water:'M12 2Q-4 20 12 22Q28 20 12 2ZM8 14Q8 18 12 18',
+  gear:'M5 3L9 7L7 9L3 5Q0 12 9 13L17 21Q22 22 21 17L13 9Q12 0 5 3Z',
+  menu:'M3 5H21M3 12H21M3 19H21',
+  close:'M5 5L19 19M19 5L5 19',
+  undo:'M9 5L3 11L9 17M3 11H15Q21 11 21 18',
+  next:'M8 4L16 12L8 20',
+  rotate:'M21 9A9 9 0 1 0 20 16M21 3V9H15',
+  steel:'M4 4H20V20H4ZM2 8H22M2 16H22M8 11H16',
+  tank:'M5 5Q12 0 19 5V19Q12 24 5 19ZM5 6Q12 10 19 6M5 16Q12 20 19 16',
+  heater:'M12 2Q12 7 6 12Q2 19 12 22Q23 19 18 9L16 12ZM12 12Q8 20 12 22Q17 20 12 12Z',
+  cooler:'M12 2V22M3 7L21 17M3 17L21 7M8 4L12 7L16 4M8 20L12 17L16 20',
+  governor:'M3 20H21M12 5V19M8 16H16M5 10L12 3L19 10M2 10H8V14H2ZM16 10H22V14H16Z',
+  relief:'M4 21V15H20V21M12 15V4M6 9L12 3L18 9M6 12H18',
+  home:'M2 11L12 3L22 11M5 10V21H19V10M9 21V14H15V21',
+  zoom:'M7 10H15M11 6V14M21 21L16 16M19 10A8 8 0 1 1 3 10A8 8 0 0 1 19 10',
+  target:'M2 12H7M17 12H22M12 2V7M12 17V22M20 12A8 8 0 1 1 4 12A8 8 0 0 1 20 12',
+  check:'M4 12L10 18L21 5',
+  sound:'M2 10H6L12 5V19L6 14H2ZM16 8Q21 12 16 16M19 5Q26 12 19 19',
+  mute:'M2 10H6L12 5V19L6 14H2ZM16 9L22 15M22 9L16 15',
+  clock:'M22 12A10 10 0 1 1 2 12A10 10 0 0 1 22 12M12 6V12L16 15'
+}
+export const icon=key=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${symbols[key]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+
+export const terrainArt={
+ grove:'<svg viewBox="0 0 64 64"><g fill="#466158" stroke="#101919" stroke-width="2"><path d="M18 47V54M45 43V57M18 10L5 43H31ZM44 16L31 47H58Z"/><path d="M31 6L15 46H48Z" fill="#435951"/></g></svg>',
+ house:'<svg viewBox="0 0 64 64"><path d="M11 32L30 15L38 21V14H45V26L53 32V54H11Z" fill="#574839" stroke="#181810" stroke-width="3"/><path d="M8 33L30 14L56 33M18 39H23M38 39H44M18 46H23M38 46H44" fill="none" stroke="#a88a60" stroke-width="4"/></svg>',
+ river:'<svg viewBox="0 0 64 64"><path d="M5 15q7 6 14 0t14 0t14 0t14 0M5 30q7 6 14 0t14 0t14 0t14 0M5 45q7 6 14 0t14 0t14 0t14 0" fill="none" stroke="#547c7d" stroke-width="3"/></svg>'
 }
