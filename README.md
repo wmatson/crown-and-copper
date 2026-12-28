@@ -8,6 +8,8 @@ You have the keys to a Victorian steamworks. The infirmary needs hot water, Bric
 
 ## First watch
 
+[Watch the first shift with tap indicators and sound · 39 seconds](https://wmatson.github.io/crown-and-copper/recordings/first-watch.mp4)
+
 Choose **New map**, enter **1893**, choose **Use this map** and **Take the keys** to follow the recordings. Other surveys change the geography, contract offers, workshop inventions, reserve prizes and winter needs. Nell’s coaching and the handbook use the coordinates on your own map.
 
 1. Rotate **H9** once to connect the railway. At **J9**, fit the free governor. It opens for trains and closes between them.

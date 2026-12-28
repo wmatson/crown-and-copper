@@ -81,3 +81,15 @@ ROLE=returned WIDTH=390 HEIGHT=844 AUTO=1 node tests/browser.mjs
 The layout sweep serves the source modules and measures seven game surfaces at 20 viewport sizes from 320 × 568 through 1920 × 1080. It includes short landscape screens, tablets and the desktop breakpoint. Other roles serve the standalone Pages bundle on a local project path. Set `LOCAL=1` to open the offline copy directly. The `private` check simulates denied storage and reduced motion, then exercises keyboard controls. To test the published release, use `GAME_URL=https://wmatson.github.io/crown-and-copper/ ROLE=compare node tests/browser.mjs`. This checks the response bytes against the local bundle before playing. `SNAPS=1` writes screenshots to `OUT` or the temporary directory. Chromium can capture the same user flows with `RECORD=1` and a short `DWELL` in milliseconds.
 
 The browser runs choose a survey from the cover, tap or click visible controls and read the resulting save. They never load a prepared save. Full runs compare the final city against the simulation, including funds, incidents, orders, works and individual pipes. The phone checks cover reload, order conflicts, pausing, comparison, optional notes, replacement delivery, a deliberate rupture and an early loss. These are emulated touch viewports. Physical phone ergonomics still need a human check.
+
+### Published release
+
+The 0.3 game served by GitHub Pages matched the 2,410,911-byte standalone file. These additional checks used the public site in fresh browser contexts.
+
+| Engine and viewport | Route | Check |
+| --- | --- | --- |
+| Chromium, 390 × 844 | Brassmere, survey 1893 | Both plans survived reload. The flood ward got both deliveries, with £141 and seven steam remaining. |
+| Chromium, 1366 × 768 | Relief crew, survey 1893 | A flourishing city, seven relief calls, £39 left, 204 interactions. |
+| WebKit, 390 × 844 | Guild partners, survey 0 | A flourishing city, two extra districts on opposite banks, 233 interactions. |
+
+The [first-watch recording](https://wmatson.github.io/crown-and-copper/recordings/first-watch.mp4) follows the highlighted hints on the public site. Its taps are marked, and the sound comes from the game’s optional mechanical effects. The remaining walkthroughs are captioned silent recordings of local play. The longer recordings condense some turns.
